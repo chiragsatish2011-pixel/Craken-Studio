@@ -31,6 +31,8 @@ interface UIState {
   guides: { x: number[]; y: number[] }
   /** live distance labels (artboard design px) while dragging or Alt-hovering */
   measures: Measure[]
+  /** the frame dragged wider or narrower than its breakpoint, to preview the page at that width (null = breakpoint width) */
+  frameW: number | null
   set: (p: Partial<UIState>) => void
   select: (ids: string[]) => void
 }
@@ -57,6 +59,7 @@ export const useUI = create<UIState>()((set) => ({
   motionBrowse: 0,
   guides: { x: [], y: [] },
   measures: [],
+  frameW: null,
   set: (p) => set(p),
   select: (ids) => set({ selection: ids, editingText: null, selectedKeyframe: null }),
 }))

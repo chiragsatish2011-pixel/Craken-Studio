@@ -320,3 +320,81 @@
   left: 26px;
   top: 8px;
 }
+
+/* ---------------------------------------------------------------- beyond the frame
+   The frame and its sections never clip on the canvas, so an element pushed past the
+   edge (a long marquee line, an off-screen entrance) stays visible and selectable in
+   the void, the way Figma shows a frame with "Clip content" off. A veil dims whatever
+   lies outside the frame so it reads as "not on the page". Published sites still clip. */
+.ck-artboard > .ck,
+.ck-artboard > .ck > .ck,
+.ck-artboard > .ck > .ck-inner > .ck {
+  overflow: visible !important;
+}
+.cv-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  box-shadow: 0 0 0 100000px color-mix(in srgb, var(--ink-0) 62%, transparent);
+}
+
+/* frame edges: drag to preview other widths (and the height of a free-form page) */
+.cv-fh {
+  position: absolute;
+  z-index: 2147483001;
+  top: 0;
+  bottom: 0;
+}
+.cv-fh-e,
+.cv-fh-w {
+  cursor: ew-resize;
+}
+.cv-fh-s {
+  top: auto;
+  left: 0;
+  right: 0;
+  cursor: ns-resize;
+}
+.cv-fh-se {
+  top: auto;
+  cursor: nwse-resize;
+}
+.cv-fh::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 99px;
+  background: var(--sel);
+  opacity: 0;
+  transition: opacity 140ms;
+}
+.cv-fh-e::after,
+.cv-fh-w::after {
+  width: 30%;
+  height: 100%;
+}
+.cv-fh-s::after {
+  width: 100%;
+  height: 30%;
+}
+.cv-fh-se::after {
+  display: none;
+}
+.cv-fh:hover::after,
+.cv-fh:active::after {
+  opacity: 0.9;
+}
+.cv-bp-reset {
+  margin-left: 0.9em;
+  padding: 0.15em 0.6em;
+  border-radius: 99px;
+  background: var(--sel-soft);
+  color: var(--accent-hi);
+  font-weight: 500;
+}
+.cv-bp-reset:hover {
+  background: var(--sel);
+  color: #fff;
+}

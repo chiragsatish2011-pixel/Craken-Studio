@@ -5,6 +5,7 @@ import './lib/theme'
 import './index.css'
 import './shared.css'
 import App from './App.tsx'
+import './styles/shell.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

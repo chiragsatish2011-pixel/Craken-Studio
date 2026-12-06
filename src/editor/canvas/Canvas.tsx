@@ -41,6 +41,10 @@ export function Canvas() {
   const { pageId, breakpoint, zoom, pan, tool, selection, hovered } = useUI()
   const page = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0]
   const bpWidth = BREAKPOINTS[breakpoint].width
+  // the frame can be dragged wider or narrower to preview the page at any width in this breakpoint's range
+  const frameW = useUI((s) => s.frameW)
+  const shownW = frameW ?? bpWidth
+  useEffect(() => useUI.getState().set({ frameW: null }), [breakpoint, page.id])
   const [space, setSpace] = useState(false)
   const [draft, setDraft] = useState<Box | null>(null)
   const [marquee, setMarquee] = useState<Box | null>(null)
@@ -596,6 +600,49 @@ export function Canvas() {
     target.addEventListener('pointerup', up)
   }
 
+  // ---------------------------------------------------------------- frame resize
+  const startFrameResize = (e: React.PointerEvent, edge: FrameEdge) => {
+    e.stopPropagation()
+    e.preventDefault()
+    const st = useUI.getState()
+    const d = useProject.getState().doc!
+    const rootNode = d.nodes[page.rootId]
+    const bp = BREAKPOINTS[st.breakpoint]
+    const minW = Math.max(320, bp.min)
+    const maxW = bp.max ?? 3840
+    const w0 = st.frameW ?? bp.width
+    const h0 = artboard.current?.offsetHeight ?? resolveStyle(rootNode, st.breakpoint).h
+    const z = st.zoom
+    const pan0 = st.pan
+    const sx = e.clientX
+    const sy = e.clientY
+    const target = e.currentTarget as HTMLElement
+    target.setPointerCapture(e.pointerId)
+    const height = edge === 's' || edge === 'se'
+    if (height) useProject.getState().begin('Resize frame')
+    const move = (ev: PointerEvent) => {
+      const dx = (ev.clientX - sx) / z
+      const dy = (ev.clientY - sy) / z
+      if (edge !== 's') {
+        let w = edge === 'w' ? w0 - dx : w0 + dx
+        // snap to common screen widths, like Figma's device presets
+        const snap = FRAME_SNAPS.find((v) => Math.abs(v - w) <= 6 / z)
+        if (snap && !ev.altKey) w = snap
+        w = Math.round(clamp(w, minW, maxW))
+        st.set({ frameW: w === bp.width ? null : w, ...(edge === 'w' ? { pan: { x: pan0.x + (w0 - w) * z, y: pan0.y } } : {}) })
+      }
+      if (height) previewStyle([rootNode.id], { h: Math.round(Math.max(200, h0 + dy)), hMode: 'fixed' })
+    }
+    const up = () => {
+      target.removeEventListener('pointermove', move)
+      target.removeEventListener('pointerup', up)
+      if (height) useProject.getState().end()
+      bump()
+    }
+    target.addEventListener('pointermove', move)
+    target.addEventListener('pointerup', up)
+  }
+
   // ---------------------------------------------------------------- overlay measurement
   const [boxes, setBoxes] = useState<OverlayBox[]>([])
   const [hoverBox, setHoverBox] = useState<OverlayBox | null>(null)
@@ -717,11 +764,19 @@ export function Canvas() {
     >
       <div className="cv-world" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
         <div className="cv-bp-label" style={{ fontSize: 12 / zoom }}>
-          {page.name} <span>{BREAKPOINTS[breakpoint].label} {bpWidth}</span>
+          {page.name} <span>{BREAKPOINTS[breakpoint].label} {shownW}</span>
+          {frameW !== null && (
+            <button className="cv-bp-reset" style={{ fontSize: 11 / zoom }} onPointerDown={(e) => e.stopPropagation()} onClick={() => useUI.getState().set({ frameW: null })}>
+              Reset to {bpWidth}
+            </button>
+          )}
         </div>
-        <div ref={artboard} className="cv-artboard ck-artboard" style={{ width: bpWidth, background: doc.settings.background, minHeight: rootStyle.layout === 'stack' ? 200 : rootStyle.h }}>
+        <div ref={artboard} className="cv-artboard ck-artboard" style={{ width: shownW, background: doc.settings.background, minHeight: rootStyle.layout === 'stack' ? 200 : rootStyle.h }}>
           <style>{css}</style>
           <NodeView id={page.rootId} />
+          {/* content that spills past the frame stays visible, dimmed, like Figma with clipping off */}
+          <div className="cv-veil" aria-hidden="true" />
+          <FrameHandles zoom={zoom} stack={rootStyle.layout === 'stack'} onStart={startFrameResize} />
         </div>
       </div>
 
@@ -757,6 +812,26 @@ export function Canvas() {
       </div>
       {showRulers && <div className="cv-rulers"><Rulers viewport={viewport} zoom={zoom} pan={pan} page={page} bp={breakpoint} span={selSpan} /></div>}
     </div>
+  )
+}
+
+type FrameEdge = 'e' | 'w' | 's' | 'se'
+const FRAME_SNAPS = [375, 390, 414, 430, 600, 768, 834, 1024, 1280, 1366, 1440, 1536, 1680, 1920, 2560]
+
+/** Edges of the frame you can drag, as in Figma. Sized in screen px whatever the zoom. */
+function FrameHandles({ zoom, stack, onStart }: { zoom: number; stack: boolean; onStart: (e: React.PointerEvent, edge: FrameEdge) => void }) {
+  const t = 10 / zoom
+  return (
+    <>
+      <span className="cv-fh cv-fh-e" style={{ width: t, right: -t / 2 }} onPointerDown={(e) => onStart(e, 'e')} title="Drag to preview other widths (Alt: no snapping)" />
+      <span className="cv-fh cv-fh-w" style={{ width: t, left: -t / 2 }} onPointerDown={(e) => onStart(e, 'w')} title="Drag to preview other widths (Alt: no snapping)" />
+      {!stack && (
+        <>
+          <span className="cv-fh cv-fh-s" style={{ height: t, bottom: -t / 2 }} onPointerDown={(e) => onStart(e, 's')} title="Drag to change the page height" />
+          <span className="cv-fh cv-fh-se" style={{ width: t * 1.6, height: t * 1.6, right: -t * 0.8, bottom: -t * 0.8 }} onPointerDown={(e) => onStart(e, 'se')} />
+        </>
+      )}
+    </>
   )
 }
 

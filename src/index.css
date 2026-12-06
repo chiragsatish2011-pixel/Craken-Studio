@@ -3,20 +3,21 @@
    selection and intent, amber reserved for motion. Components only read tokens. */
 :root,
 :root[data-theme='dark'] {
-  --ink-0: #09090b; /* canvas void */
-  --ink-1: #111113; /* panels */
-  --ink-2: #18181b; /* inputs, raised */
-  --ink-3: #202024; /* hover */
-  --ink-4: #2a2a2f; /* active, pressed */
+  --shell: #070708; /* window chrome the panels float on */
+  --ink-0: #0c0c0e; /* canvas void */
+  --ink-1: #141416; /* panels */
+  --ink-2: #1b1b1e; /* inputs, raised */
+  --ink-3: #232327; /* hover */
+  --ink-4: #2c2c31; /* active, pressed */
   --line: rgb(255 255 255 / 0.065);
   --line-2: rgb(255 255 255 / 0.11);
   --text: #f4f4f5;
-  --text-2: #a1a1aa;
-  --text-3: #71717a;
-  --accent: #7c5cff;
-  --accent-hi: #9479ff;
+  --text-2: #a8a8b0;
+  --text-3: #76767f;
+  --accent: #6e56ff;
+  --accent-hi: #8b78ff;
   --accent-text: #ffffff;
-  --sel: var(--accent); /* selection, focus */
+  --sel: #7c5cff; /* selection, focus */
   --sel-soft: rgb(124 92 255 / 0.18);
   --motion: #f5b544; /* keyframes, playhead, animated layers */
   --motion-soft: rgb(245 181 68 / 0.15);
@@ -24,38 +25,45 @@
   --danger-text: #ffd9d4;
   --ok: #4fd18b;
   /* depth: a 1px top highlight makes raised surfaces read as physical */
-  --edge-hi: inset 0 1px 0 rgb(255 255 255 / 0.04);
-  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 4px 10px -4px rgb(0 0 0 / 0.5);
-  --canvas-dot: rgb(255 255 255 / 0.05);
-  --artboard-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 30px 80px rgb(0 0 0 / 0.5);
-  --dock-bg: rgb(24 24 27 / 0.82);
+  --edge-hi: inset 0 1px 0 rgb(255 255 255 / 0.045);
+  --panel-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 0 0 1px rgb(0 0 0 / 0.4), 0 10px 30px -12px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px -10px rgb(0 0 0 / 0.65), 0 4px 10px -4px rgb(0 0 0 / 0.5);
+  --glow: 0 0 0 1px rgb(124 92 255 / 0.5), 0 6px 22px -6px rgb(110 86 255 / 0.75);
+  --canvas-dot: rgb(255 255 255 / 0.055);
+  --artboard-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 30px 80px rgb(0 0 0 / 0.55);
+  --dock-bg: rgb(27 27 30 / 0.82);
   color-scheme: dark;
 }
+/* Light: warm stone and paper rather than cold grey; white surfaces float on soft shadow. */
 :root[data-theme='light'] {
-  --ink-0: #e9e9ec;
-  --ink-1: #ffffff;
-  --ink-2: #f4f4f6;
-  --ink-3: #ececef;
-  --ink-4: #e2e2e7;
-  --line: rgb(0 0 0 / 0.07);
-  --line-2: rgb(0 0 0 / 0.12);
-  --text: #17171a;
-  --text-2: #52525b;
-  --text-3: #8a8a93;
-  --accent: #6d4aff;
-  --accent-hi: #5a35f5;
+  --shell: #e7e5e1;
+  --ink-0: #efeeeb;
+  --ink-1: #fcfcfb;
+  --ink-2: #f4f3f0;
+  --ink-3: #ecebe7;
+  --ink-4: #e3e1dc;
+  --line: rgb(40 32 20 / 0.075);
+  --line-2: rgb(40 32 20 / 0.13);
+  --text: #1b1a18;
+  --text-2: #5c5952;
+  --text-3: #8f8b83;
+  --accent: #5b3df5;
+  --accent-hi: #4a2ce6;
   --accent-text: #ffffff;
-  --sel-soft: rgb(109 74 255 / 0.13);
+  --sel: #6d4aff;
+  --sel-soft: rgb(109 74 255 / 0.12);
   --motion: #d98a0b;
   --motion-soft: rgb(217 138 11 / 0.14);
   --danger: #d83b2b;
   --danger-text: #a32014;
   --ok: #1f9d5a;
-  --edge-hi: inset 0 1px 0 rgb(255 255 255 / 0.7);
-  --shadow-pop: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 32px -8px rgb(20 20 40 / 0.18), 0 4px 10px -4px rgb(20 20 40 / 0.12);
-  --canvas-dot: rgb(0 0 0 / 0.07);
-  --artboard-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 24px 60px -12px rgb(20 20 40 / 0.22);
-  --dock-bg: rgb(255 255 255 / 0.86);
+  --edge-hi: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --panel-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 0 0 1px rgb(40 32 20 / 0.06), 0 1px 2px rgb(40 32 20 / 0.05), 0 12px 32px -14px rgb(60 45 25 / 0.22);
+  --shadow-pop: 0 0 0 1px rgb(40 32 20 / 0.07), 0 18px 40px -12px rgb(60 45 25 / 0.25), 0 4px 10px -4px rgb(60 45 25 / 0.12);
+  --glow: 0 0 0 1px rgb(91 61 245 / 0.35), 0 8px 20px -8px rgb(91 61 245 / 0.55);
+  --canvas-dot: rgb(40 32 20 / 0.09);
+  --artboard-shadow: 0 0 0 1px rgb(40 32 20 / 0.06), 0 30px 70px -18px rgb(60 45 25 / 0.28);
+  --dock-bg: rgb(252 252 251 / 0.88);
   color-scheme: light;
 }
 :root {

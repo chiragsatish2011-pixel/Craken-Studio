@@ -1,0 +1,59 @@
+/* The app shell: panels float as rounded cards on a darker (or warmer) window
+   chrome, the way Figma UI3 and modern desktop apps lay out. Loaded after every
+   other stylesheet, so it only reshapes containers and never touches their insides. */
+
+html,
+body {
+  background: var(--shell);
+}
+
+/* ------------------------------------------------------------------ editor */
+.ed {
+  column-gap: 6px;
+  padding: 0 6px 6px;
+  background: var(--shell);
+}
+.ed.has-tl {
+  row-gap: 6px;
+}
+.ed > .top {
+  border-bottom: 0;
+  background: transparent;
+}
+.ed > .lp,
+.ed > .insp,
+.ed > .tl,
+.ed > .ed-stage {
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: var(--panel-shadow);
+}
+.ed > .ed-stage {
+  background: var(--ink-0);
+}
+.ed > .ed-stage > .cv {
+  border-radius: inherit;
+}
+
+/* ------------------------------------------------------------------ home */
+.home {
+  gap: 0;
+  padding: 6px 6px 6px 0;
+  background: var(--shell);
+}
+.home .home-side {
+  border-right: 0;
+  background: transparent;
+}
+.home .home-main {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--ink-1);
+  box-shadow: var(--panel-shadow);
+}
+@media (max-width: 760px) {
+  .home {
+    padding: 0 6px 6px;
+  }
+}

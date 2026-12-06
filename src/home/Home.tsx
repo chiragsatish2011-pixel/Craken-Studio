@@ -60,6 +60,18 @@ export function Home({ open }: { open: (id: string) => void }) {
     }
   }
   const fileInput = useRef<HTMLInputElement>(null)
+  const search = useRef<HTMLInputElement>(null)
+  // "/" jumps to search, as in Figma and most file browsers
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || t.closest('input, textarea, [contenteditable]')) return
+      e.preventDefault()
+      search.current?.focus()
+    }
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  }, [])
 
   const q = query.trim().toLowerCase()
   const shownProjects = (projects ?? []).filter((p) => !q || p.name.toLowerCase().includes(q))
@@ -113,7 +125,8 @@ export function Home({ open }: { open: (id: string) => void }) {
           <h1>{view === 'home' ? 'Home' : view === 'templates' ? 'Templates' : 'Your sites'}</h1>
           <label className="home-search">
             <Search size={14} aria-hidden="true" />
-            <input type="search" placeholder="Search sites and templates" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search sites and templates" />
+            <input ref={search} type="search" placeholder="Search sites and templates" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search sites and templates" />
+            {!query && <kbd className="kbd">/</kbd>}
             {query && (
               <button className="icon-btn sm" aria-label="Clear search" onClick={() => setQuery('')}>
                 <X size={13} />

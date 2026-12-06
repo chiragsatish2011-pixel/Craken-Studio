@@ -20,7 +20,7 @@
       /* Boot screen. Plain HTML + CSS so it shows while the app's JavaScript is still loading.
          src/main.tsx calls window.__ckBoot() once React has painted, and the screen bows out. */
       #ck-boot {
-        --bg: #09090b;
+        --bg: #070708;
         --fg: #f4f4f5;
         --mute: #71717a;
         --track: rgb(255 255 255 / 0.08);
@@ -35,7 +35,7 @@
         transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 520ms;
       }
       [data-theme='light'] #ck-boot {
-        --bg: #f4f4f6;
+        --bg: #e7e5e1;
         --fg: #17171a;
         --mute: #8a8a93;
         --track: rgb(0 0 0 / 0.08);
