@@ -1,0 +1,172 @@
+.cv {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--ink-0);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 20px 20px;
+  touch-action: none;
+  user-select: none;
+}
+.cv-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.cv-bp-label {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding-bottom: 0.6em;
+  color: var(--text-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.cv-bp-label span {
+  color: var(--text-3);
+  margin-left: 0.6em;
+  font-weight: 400;
+}
+.cv-artboard {
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 30px 80px rgba(0, 0, 0, 0.45);
+  user-select: none;
+}
+
+/* elements on the artboard — mirror of export BASE_CSS, scoped */
+.ck-artboard .ck-inner {
+  position: relative;
+  width: 100%;
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+}
+.ck-artboard .ck-media {
+  width: 100%;
+  height: 100%;
+  object-fit: var(--ck-fit, cover);
+  border-radius: inherit;
+  display: block;
+  pointer-events: none;
+}
+:where(.ck-artboard a.ck) {
+  color: inherit;
+}
+.ck-artboard [contenteditable] {
+  outline: none;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ck-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: rgba(0, 0, 0, 0.35);
+  font: 500 13px/1 var(--font-ui);
+  background-image: linear-gradient(45deg, rgba(0, 0, 0, 0.04) 25%, transparent 25% 50%, rgba(0, 0, 0, 0.04) 50% 75%, transparent 75%);
+  background-size: 16px 16px;
+}
+
+/* overlay */
+.cv-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ov-box {
+  position: absolute;
+  pointer-events: none;
+}
+.ov-sel {
+  box-shadow: 0 0 0 1.5px var(--sel);
+}
+.ov-hover {
+  box-shadow: 0 0 0 1px var(--sel);
+  opacity: 0.7;
+}
+.ov-parent {
+  box-shadow: 0 0 0 1px rgba(63, 196, 212, 0.35);
+}
+.ov-anim.ov-sel {
+  box-shadow: 0 0 0 1.5px var(--sel), 0 0 0 3.5px var(--motion-soft);
+}
+.ov-handles {
+  position: absolute;
+  pointer-events: none;
+}
+.ov-h {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  background: #fff;
+  border: 1.5px solid var(--sel);
+  border-radius: 2px;
+  pointer-events: auto;
+}
+.ov-h-nw { left: 0; top: 0; cursor: nwse-resize; }
+.ov-h-n { left: 50%; top: 0; cursor: ns-resize; }
+.ov-h-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.ov-h-e { left: 100%; top: 50%; cursor: ew-resize; }
+.ov-h-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.ov-h-s { left: 50%; top: 100%; cursor: ns-resize; }
+.ov-h-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.ov-h-w { left: 0; top: 50%; cursor: ew-resize; }
+.ov-rot {
+  position: absolute;
+  left: 50%;
+  top: -26px;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 50%;
+  background: var(--ink-1);
+  border: 1.5px solid var(--sel);
+  pointer-events: auto;
+  cursor: grab;
+}
+.ov-rot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 14px;
+  background: var(--sel);
+}
+.ov-size {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--sel);
+  color: var(--ink-0);
+  font: 600 10px/1.4 var(--font-ui);
+  white-space: nowrap;
+}
+.ov-guide-x,
+.ov-guide-y {
+  position: absolute;
+  background: #ff4d8d;
+}
+.ov-guide-x {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.ov-guide-y {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+.ov-draft {
+  position: absolute;
+  border: 1.5px solid var(--sel);
+  background: var(--sel-soft);
+}

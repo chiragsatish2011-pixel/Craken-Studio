@@ -1,0 +1,159 @@
+.ed {
+  display: grid;
+  grid-template-columns: var(--panel-w) minmax(0, 1fr) var(--inspector-w);
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+  grid-template-areas:
+    'top top top'
+    'left stage right';
+  height: 100%;
+}
+.ed.has-tl {
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr) minmax(200px, 34vh);
+  grid-template-areas:
+    'top top top'
+    'left stage right'
+    'left tl right';
+}
+.ed > .top {
+  grid-area: top;
+}
+.ed > .lp {
+  grid-area: left;
+}
+.ed-stage {
+  grid-area: stage;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.ed > .insp {
+  grid-area: right;
+}
+.ed > .tl {
+  grid-area: tl;
+}
+
+/* top bar */
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--ink-1);
+}
+.top-left,
+.top-tools,
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.top-right {
+  justify-content: flex-end;
+  gap: 6px;
+}
+.top-home {
+  color: var(--text);
+}
+.top-name {
+  min-width: 0;
+  max-width: 240px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  background: transparent;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.top-name:hover {
+  border-color: var(--line-2);
+}
+.top-name:focus {
+  border-color: var(--sel);
+  background: var(--ink-2);
+  outline: none;
+}
+.top-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: var(--text-3);
+  font-size: 11px;
+}
+.top-save::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  transition: background-color 200ms;
+}
+.top-save.s-unsaved::before,
+.top-save.s-saving::before {
+  background: var(--text-3);
+}
+.top-save.s-error {
+  color: var(--danger);
+}
+.top-save.s-error::before {
+  background: var(--danger);
+}
+.top-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: var(--line-2);
+}
+.top-zoom {
+  min-width: 56px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1180px) {
+  .top-zoom {
+    display: none;
+  }
+}
+
+/* shortcuts dialog */
+.sc-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 16px 16px;
+  max-height: 60vh;
+  overflow: auto;
+}
+.sc-list > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sc-list dt,
+.sc-list dd {
+  margin: 0;
+}
+.sc-list dd {
+  color: var(--text-2);
+}
+
+/* the editor is a desktop tool; say so instead of rendering an unusable squeeze */
+.ed-small {
+  display: none;
+}
+@media (max-width: 900px) {
+  .ed {
+    display: none;
+  }
+  .ed-small {
+    display: grid;
+  }
+}
