@@ -146,7 +146,7 @@
   padding: 2px 6px;
   border-radius: 4px;
   background: var(--sel);
-  color: var(--ink-0);
+  color: var(--accent-text);
   font: 600 10px/1.4 var(--font-ui);
   white-space: nowrap;
 }
@@ -169,4 +169,154 @@
   position: absolute;
   border: 1.5px solid var(--sel);
   background: var(--sel-soft);
+}
+
+/* ---------------------------------------------------------------- precision overlays */
+.ov-marquee {
+  position: absolute;
+  border: 1px solid var(--sel);
+  background: color-mix(in srgb, var(--sel) 10%, transparent);
+}
+.ov-measure {
+  --red: #ff3b6b;
+  position: absolute;
+  pointer-events: none;
+}
+.ov-measure.h {
+  height: 0;
+  border-top: 1px solid var(--red);
+}
+.ov-measure.v {
+  width: 0;
+  border-left: 1px solid var(--red);
+}
+/* end caps */
+.ov-measure.h::before,
+.ov-measure.h::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 1px;
+  height: 7px;
+  background: var(--red);
+}
+.ov-measure.h::before {
+  left: 0;
+}
+.ov-measure.h::after {
+  right: 0;
+}
+.ov-measure.v::before,
+.ov-measure.v::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  width: 7px;
+  height: 1px;
+  background: var(--red);
+}
+.ov-measure.v::before {
+  top: 0;
+}
+.ov-measure.v::after {
+  bottom: 0;
+}
+.ov-measure span {
+  position: absolute;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--red);
+  color: #fff;
+  font: 600 10px/1.4 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ov-measure.h span {
+  left: 50%;
+  top: 4px;
+  translate: -50% 0;
+}
+.ov-measure.v span {
+  top: 50%;
+  left: 5px;
+  translate: 0 -50%;
+}
+
+/* rulers + user guides */
+.cv-rulers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.ruler {
+  position: absolute;
+  display: block;
+  pointer-events: auto;
+  cursor: default;
+}
+.ruler-top {
+  top: 0;
+  left: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: row-resize;
+}
+.ruler-left {
+  top: 0;
+  left: 0;
+  border-right: 1px solid var(--line);
+  cursor: col-resize;
+}
+.ruler-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  z-index: 1;
+  background: var(--ink-1);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.ug {
+  --ug: #00b3ff;
+  position: absolute;
+  pointer-events: auto;
+}
+.ug-x {
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  margin-left: -3px;
+  cursor: col-resize;
+  background: linear-gradient(var(--ug), var(--ug)) center / 1px 100% no-repeat;
+}
+.ug-y {
+  left: 0;
+  right: 0;
+  height: 7px;
+  margin-top: -3px;
+  cursor: row-resize;
+  background: linear-gradient(var(--ug), var(--ug)) center / 100% 1px no-repeat;
+}
+.ug-remove {
+  --ug: var(--danger);
+  opacity: 0.6;
+}
+.ug-val {
+  position: absolute;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--ug);
+  color: #fff;
+  font: 600 10px/1.4 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.ug-x .ug-val {
+  top: 26px;
+  left: 8px;
+}
+.ug-y .ug-val {
+  left: 26px;
+  top: 8px;
 }

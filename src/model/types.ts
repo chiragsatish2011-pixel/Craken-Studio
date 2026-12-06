@@ -228,6 +228,8 @@ export interface Page {
   rootId: string
   title: string
   description: string
+  /** Ruler guides in artboard px, per breakpoint (an x of 720 means nothing on mobile). Optional: older projects have none. */
+  guides?: Partial<Record<Breakpoint, { x: number[]; y: number[] }>>
 }
 
 export interface SavedPreset {

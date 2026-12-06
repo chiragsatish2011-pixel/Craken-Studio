@@ -17,6 +17,10 @@ export const SHORTCUTS: [string, string][] = [
   ['Space + drag', 'Pan the canvas'],
   ['Ctrl/Cmd + scroll', 'Zoom'],
   ['Shift + 1', 'Zoom to fit'],
+  ['Shift + 2', 'Zoom to selection'],
+  ['Drag on empty canvas', 'Select by box (Shift adds)'],
+  ['Alt + hover', 'Measure distance from the selection'],
+  ['Shift + R', 'Show / hide rulers; drag from a ruler to add a guide'],
   ['Ctrl/Cmd + click', 'Select deep inside groups'],
   ['Double-click text', 'Edit text'],
   ['Arrows (+Shift)', 'Nudge 1px (10px)'],
@@ -127,6 +131,14 @@ export function useShortcuts() {
 
       if (e.shiftKey && (e.key === '!' || e.code === 'Digit1')) {
         window.dispatchEvent(new Event('craken:fit'))
+        return
+      }
+      if (e.shiftKey && e.code === 'Digit2') {
+        runCommand('view.selection')
+        return
+      }
+      if (e.shiftKey && k === 'r') {
+        runCommand('ws.rulers')
         return
       }
       if (e.key === '?') {

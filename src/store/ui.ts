@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { Breakpoint } from '../model/types'
+import type { Measure } from '../editor/canvas/snapping'
 
 export type Tool = 'move' | 'hand' | 'frame' | 'text' | 'rect' | 'ellipse' | 'image' | 'button' | 'scene3d'
 export type LeftTab = 'layers' | 'insert' | 'assets' | 'learn'
@@ -26,6 +27,8 @@ interface UIState {
   selectedKeyframe: { anim: string; track: string; kf: string } | null
   previewToken: number // bump to replay entrance previews
   guides: { x: number[]; y: number[] }
+  /** live distance labels (artboard design px) while dragging or Alt-hovering */
+  measures: Measure[]
   set: (p: Partial<UIState>) => void
   select: (ids: string[]) => void
 }
@@ -50,6 +53,7 @@ export const useUI = create<UIState>()((set) => ({
   selectedKeyframe: null,
   previewToken: 0,
   guides: { x: [], y: [] },
+  measures: [],
   set: (p) => set(p),
   select: (ids) => set({ selection: ids, editingText: null, selectedKeyframe: null }),
 }))

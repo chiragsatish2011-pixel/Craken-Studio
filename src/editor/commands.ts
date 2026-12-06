@@ -91,6 +91,7 @@ export function staticCommands(): Command[] {
     { id: 'arrange.hide', label: 'Show / hide', group: 'Arrange', when: () => editable().length > 0, run: () => editable().forEach(toggleHidden) },
 
     { id: 'view.fit', label: 'Zoom to fit', group: 'View', keys: 'Shift+1', run: () => window.dispatchEvent(new Event('craken:fit')) },
+    { id: 'view.selection', label: 'Zoom to selection', group: 'View', keys: 'Shift+2', when: hasSel, run: () => window.dispatchEvent(new Event('craken:zoom-selection')) },
     { id: 'view.100', label: 'Zoom to 100%', group: 'View', keys: 'Ctrl+0', run: () => ui().set({ zoom: 1 }) },
     { id: 'view.timeline', label: 'Toggle timeline', group: 'View', keys: 'M', run: () => ui().set({ timelineOpen: !ui().timelineOpen, playing: false, playhead: 0 }) },
     {
@@ -124,6 +125,21 @@ export function staticCommands(): Command[] {
     { id: 'ws.left', label: 'Toggle layers panel', group: 'Workspace', keys: 'Ctrl+Alt+1', run: () => useWorkspace.getState().patch({ leftOpen: !useWorkspace.getState().leftOpen }) },
     { id: 'ws.right', label: 'Toggle inspector', group: 'Workspace', keys: 'Ctrl+Alt+2', run: () => useWorkspace.getState().patch({ rightOpen: !useWorkspace.getState().rightOpen }) },
     { id: 'ws.minimal', label: 'Minimize UI', group: 'Workspace', keys: 'Ctrl+\\', run: () => useWorkspace.getState().patch({ minimal: !useWorkspace.getState().minimal }) },
+    { id: 'ws.rulers', label: 'Show / hide rulers', group: 'Workspace', keys: 'Shift+R', run: () => useWorkspace.getState().patch({ rulers: !useWorkspace.getState().rulers }) },
+    {
+      id: 'page.clear-guides',
+      label: 'Clear guides on this layout',
+      group: 'Page',
+      when: () => {
+        const g = doc().pages.find((p) => p.id === ui().pageId)?.guides?.[ui().breakpoint]
+        return !!g && g.x.length + g.y.length > 0
+      },
+      run: () =>
+        useProject.getState().commit('Clear guides', (d) => {
+          const p = d.pages.find((pp) => pp.id === ui().pageId)
+          if (p?.guides) delete p.guides[ui().breakpoint]
+        }),
+    },
     { id: 'ws.reset', label: 'Reset workspace layout', group: 'Workspace', run: () => useWorkspace.getState().reset() },
     { id: 'ws.theme', label: 'Toggle light / dark theme', group: 'Workspace', run: () => useTheme.getState().toggle() },
     { id: 'ws.shortcuts', label: 'Keyboard shortcuts', group: 'Workspace', keys: '?', run: () => ui().set({ dialog: 'shortcuts' }) },

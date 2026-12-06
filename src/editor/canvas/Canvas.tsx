@@ -7,7 +7,9 @@ import { addNode, previewStyle, writeStyle } from '../../store/ops'
 import { useProject } from '../../store/project'
 import { useUI, type Tool } from '../../store/ui'
 import { NodeView } from './NodeView'
-import { snapBox, snapValue, boxEdges, type Box } from './snapping'
+import { snapBox, snapValue, boxEdges, hitByMarquee, neighbourGaps, redlines, rhythmLines, type Box, type Measure } from './snapping'
+import { pageGuides, Rulers } from './Rulers'
+import { useWorkspace } from '../../lib/workspace'
 import { useMotionPreview } from './useMotionPreview'
 import './canvas.css'
 
@@ -41,6 +43,9 @@ export function Canvas() {
   const bpWidth = BREAKPOINTS[breakpoint].width
   const [space, setSpace] = useState(false)
   const [draft, setDraft] = useState<Box | null>(null)
+  const [marquee, setMarquee] = useState<Box | null>(null)
+  const showRulers = useWorkspace((s) => s.rulers)
+  const measures = useUI((s) => s.measures)
   const [tick, setTick] = useState(0)
   const bump = useCallback(() => setTick((t) => t + 1), [])
 
@@ -183,10 +188,10 @@ export function Canvas() {
     if (create) return startDraw(e, create)
 
     const id = nodeAt(e.target, e.metaKey || e.ctrlKey)
-    if (!id) {
-      st.select([])
-      return
-    }
+    const d0 = useProject.getState().doc!
+    const onSection = !!id && !!d0.nodes[id].parent && isRoot(d0, d0.nodes[id].parent!)
+    // empty canvas or a section's background: a click selects, a drag draws a marquee
+    if (!id || onSection) return startMarquee(e, id)
     let sel = st.selection
     if (e.shiftKey) {
       sel = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]
@@ -198,6 +203,45 @@ export function Canvas() {
       st.select(sel)
     }
     startMove(e, sel, id)
+  }
+
+  /**
+   * Marquee selection. Started on a section's background it picks that section's
+   * children; started outside the artboard it picks whole sections. Anything the
+   * box touches is selected; Shift adds to the current selection.
+   */
+  const startMarquee = (e: React.PointerEvent, pressed: string | null) => {
+    const st = useUI.getState()
+    const d = useProject.getState().doc!
+    const scope = pressed ?? page.rootId
+    const base = e.shiftKey ? st.selection : []
+    const candidates = d.nodes[scope].children
+      .filter((c) => d.nodes[c] && !d.nodes[c].locked)
+      .map((c) => ({ id: c, el: elOf(c) }))
+      .filter((x): x is { id: string; el: HTMLElement } => !!x.el && x.el.offsetParent !== null)
+      .map(({ id, el }) => ({ id, box: designRect(el) }))
+    const start = toDesign(e.clientX, e.clientY)
+    const vp = viewport.current!
+    vp.setPointerCapture(e.pointerId)
+    let dragging = false
+    const move = (ev: PointerEvent) => {
+      const p = toDesign(ev.clientX, ev.clientY)
+      const z = useUI.getState().zoom
+      if (!dragging && Math.hypot(p.x - start.x, p.y - start.y) < 4 / z) return
+      dragging = true
+      const box = { x: Math.min(start.x, p.x), y: Math.min(start.y, p.y), w: Math.abs(p.x - start.x), h: Math.abs(p.y - start.y) }
+      setMarquee(box)
+      const hit = hitByMarquee(box, candidates)
+      useUI.getState().select([...new Set([...base, ...hit])])
+    }
+    const up = () => {
+      vp.removeEventListener('pointermove', move)
+      vp.removeEventListener('pointerup', up)
+      setMarquee(null)
+      if (!dragging) useUI.getState().select(pressed ? (e.shiftKey ? [...new Set([...base, pressed])] : [pressed]) : base)
+    }
+    vp.addEventListener('pointermove', move)
+    vp.addEventListener('pointerup', up)
   }
 
   const startDraw = (e: React.PointerEvent, create: { type: NodeType; shape?: 'rect' | 'ellipse' }) => {
@@ -281,7 +325,12 @@ export function Canvas() {
         const r = designRect(el)
         return { x: r.x - origin.x, y: r.y - origin.y, w: r.w, h: r.h }
       })
+    const neighbours = [...sibTargets]
     sibTargets.push({ x: 0, y: 0, w: origin.w, h: origin.h })
+    const ug = pageGuides(page, bp)
+    const rhythm = rhythmLines(neighbours)
+    const extra = { x: [...rhythm.x, ...ug.x.map((g) => g - origin.x)], y: [...rhythm.y, ...ug.y.map((g) => g - origin.y)] }
+    const toBoard = (m: Measure): Measure => ({ ...m, x1: m.x1 + origin.x, x2: m.x2 + origin.x, y1: m.y1 + origin.y, y2: m.y2 + origin.y })
 
     let moved = false
     const vp = viewport.current!
@@ -303,13 +352,14 @@ export function Canvas() {
       let guidesX: number[] = []
       let guidesY: number[] = []
       if (!ev.altKey) {
-        const snap = snapBox({ ...primBox, x: primBox.x + dx, y: primBox.y + dy }, sibTargets, 6 / z)
+        const snap = snapBox({ ...primBox, x: primBox.x + dx, y: primBox.y + dy }, sibTargets, 6 / z, extra)
         dx += snap.dx
         dy += snap.dy
         guidesX = snap.guidesX.map((g) => g + origin.x)
         guidesY = snap.guidesY.map((g) => g + origin.y)
       }
-      useUI.getState().set({ guides: { x: guidesX, y: guidesY } })
+      const placed = { ...primBox, x: Math.round(primBox.x + dx), y: Math.round(primBox.y + dy) }
+      useUI.getState().set({ guides: { x: guidesX, y: guidesY }, measures: neighbourGaps(placed, neighbours).map(toBoard) })
       previewStyle(movable, (n) => {
         const s0 = starts.get(n.id)!
         return { x: Math.round(s0.x + dx), y: Math.round(s0.y + dy) }
@@ -318,7 +368,7 @@ export function Canvas() {
     const up = (ev: PointerEvent) => {
       vp.removeEventListener('pointermove', move)
       vp.removeEventListener('pointerup', up)
-      useUI.getState().set({ guides: { x: [], y: [] } })
+      useUI.getState().set({ guides: { x: [], y: [] }, measures: [] })
       if (!moved) return
       dropInto(ev, movable, parentId, inStack)
       useProject.getState().end()
@@ -432,6 +482,11 @@ export function Canvas() {
         })
         .concat([{ x: 0, y: 0, w: origin.w, h: origin.h }]),
     )
+    {
+      const ug = pageGuides(page, bp)
+      edges.x.push(...ug.x.map((g) => g - origin.x))
+      edges.y.push(...ug.y.map((g) => g - origin.y))
+    }
     const target = e.currentTarget as HTMLElement
     target.setPointerCapture(e.pointerId)
     useProject.getState().begin('Resize layer')
@@ -579,9 +634,42 @@ export function Canvas() {
 
   const onMove = (e: React.PointerEvent) => {
     if (e.buttons) return
+    const st = useUI.getState()
     const id = nodeAt(e.target, e.metaKey || e.ctrlKey)
-    if (id !== useUI.getState().hovered) useUI.getState().set({ hovered: id })
+    if (id !== st.hovered) st.set({ hovered: id })
+    // Alt + hover: measure from the selection to whatever is under the pointer
+    const selEl = st.selection.length === 1 ? elOf(st.selection[0]) : null
+    const target = e.altKey && selEl ? (id && id !== st.selection[0] ? id : useProject.getState().doc!.nodes[st.selection[0]]?.parent) : null
+    const tEl = target ? (isRoot(useProject.getState().doc!, target) ? artboard.current : elOf(target)) : null
+    if (selEl && tEl) st.set({ measures: redlines(designRect(selEl), designRect(tEl)) })
+    else if (st.measures.length) st.set({ measures: [] })
   }
+
+  // releasing Alt clears the redlines without needing a mouse move
+  useEffect(() => {
+    const up = (e: KeyboardEvent) => e.key === 'Alt' && useUI.getState().measures.length && useUI.getState().set({ measures: [] })
+    window.addEventListener('keyup', up)
+    return () => window.removeEventListener('keyup', up)
+  }, [])
+
+  // Shift+2: zoom to the selection's bounds
+  useEffect(() => {
+    const onZoomSel = () => {
+      const vp = viewport.current
+      const ids = useUI.getState().selection
+      if (!vp || !ids.length) return
+      const rs = ids.map((i) => elOf(i)).filter((x): x is HTMLElement => !!x).map(designRect)
+      if (!rs.length) return
+      const x0 = Math.min(...rs.map((r) => r.x))
+      const y0 = Math.min(...rs.map((r) => r.y))
+      const x1 = Math.max(...rs.map((r) => r.x + r.w))
+      const y1 = Math.max(...rs.map((r) => r.y + r.h))
+      const z = clamp(Math.min((vp.clientWidth - 160) / Math.max(1, x1 - x0), (vp.clientHeight - 200) / Math.max(1, y1 - y0)), 0.05, 4)
+      useUI.getState().set({ zoom: z, pan: { x: vp.clientWidth / 2 - ((x0 + x1) / 2) * z, y: vp.clientHeight / 2 - ((y0 + y1) / 2) * z } })
+    }
+    window.addEventListener('craken:zoom-selection', onZoomSel)
+    return () => window.removeEventListener('craken:zoom-selection', onZoomSel)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const onDoubleClick = (e: React.MouseEvent) => {
     const d = useProject.getState().doc!
@@ -598,6 +686,15 @@ export function Canvas() {
   const rootStyle = resolveStyle(root, breakpoint)
   const guides = useUI((s) => s.guides)
   const single = boxes.length === 1 ? boxes[0] : null
+  const selSpan = useMemo(() => {
+    if (!boxes.length) return null
+    // overlay boxes are in viewport px; convert back to artboard px for the rulers
+    const x0 = Math.min(...boxes.map((b) => b.cx - b.w / 2))
+    const x1 = Math.max(...boxes.map((b) => b.cx + b.w / 2))
+    const y0 = Math.min(...boxes.map((b) => b.cy - b.h / 2))
+    const y1 = Math.max(...boxes.map((b) => b.cy + b.h / 2))
+    return { x0: (x0 - pan.x) / zoom, x1: (x1 - pan.x) / zoom, y0: (y0 - pan.y) / zoom, y1: (y1 - pan.y) / zoom }
+  }, [boxes, pan, zoom])
   const singleNode = single ? doc.nodes[single.id] : null
   const canResize = !!singleNode && !singleNode.locked && !!singleNode.parent && !isRoot(doc, singleNode.parent) && !useUI.getState().editingText
   const cursor = space || tool === 'hand' ? 'grab' : TOOL_TYPE[tool] ? 'crosshair' : 'default'
@@ -650,8 +747,26 @@ export function Canvas() {
         {guides.y.map((g, i) => (
           <div key={'gy' + i} className="ov-guide-y" style={{ top: pan.y + g * zoom }} />
         ))}
+        {measures.map((m, i) => (
+          <MeasureLine key={'m' + i} m={m} zoom={zoom} pan={pan} />
+        ))}
+        {marquee && <div className="ov-marquee" style={{ left: pan.x + marquee.x * zoom, top: pan.y + marquee.y * zoom, width: marquee.w * zoom, height: marquee.h * zoom }} />}
         {draft && <div className="ov-draft" style={{ left: pan.x + draft.x * zoom, top: pan.y + draft.y * zoom, width: draft.w * zoom, height: draft.h * zoom }} />}
       </div>
+      {showRulers && <div className="cv-rulers"><Rulers viewport={viewport} zoom={zoom} pan={pan} page={page} bp={breakpoint} span={selSpan} /></div>}
+    </div>
+  )
+}
+
+/** A red distance line with its value, Figma-style. Input in artboard px. */
+function MeasureLine({ m, zoom, pan }: { m: Measure; zoom: number; pan: { x: number; y: number } }) {
+  const x1 = pan.x + Math.min(m.x1, m.x2) * zoom
+  const y1 = pan.y + Math.min(m.y1, m.y2) * zoom
+  const horiz = m.y1 === m.y2
+  const len = Math.abs(horiz ? m.x2 - m.x1 : m.y2 - m.y1) * zoom
+  return (
+    <div className={horiz ? 'ov-measure h' : 'ov-measure v'} style={horiz ? { left: x1, top: y1, width: len } : { left: x1, top: y1, height: len }}>
+      <span>{Math.round(m.value * 10) / 10}</span>
     </div>
   )
 }
