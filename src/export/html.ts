@@ -23,8 +23,23 @@ export function safeTag(t: string | undefined, fallback: string) {
 export function safeHref(href: string | undefined): string {
   const h = (href ?? '').trim()
   if (!h) return '#'
-  if (/^(https?:|mailto:|tel:|#|\/|\.\/|\.\.\/)/i.test(h)) return h
-  if (/^[a-z][a-z0-9+.-]*:/i.test(h)) return '#' // javascript:, data:, etc.
+  // Browsers drop tabs, newlines and other control characters inside URLs, so
+  // `java\nscript:` still runs. Judge the scheme on the cleaned-up form.
+  const probe = stripControl(h)
+  if (/^(https?:|mailto:|tel:|#|\/|\.\/|\.\.\/)/i.test(probe)) return h
+  if (/^[a-z][a-z0-9+.-]*:/i.test(probe)) return '#' // javascript:, data:, etc.
+  return h
+}
+
+const stripControl = (s: string) => s.replace(/[\u0000- \u007f]/g, '') // eslint-disable-line no-control-regex
+
+/** Media sources: web URLs, relative paths and inline images, video or audio only. */
+export function safeSrc(src: string | undefined): string {
+  const h = (src ?? '').trim()
+  const probe = stripControl(h)
+  if (!probe) return ''
+  if (/^(https?:|blob:|data:(image|video|audio)\/|\/|\.\/|\.\.\/)/i.test(probe)) return h
+  if (/^[a-z][a-z0-9+.-]*:/i.test(probe)) return ''
   return h
 }
 
@@ -93,12 +108,12 @@ export function renderNodeHTML(project: Project, id: string, resolve: AssetResol
       inner = node.type === 'button' ? `<span data-ck-text>${textToHTML(node.props.text ?? '')}</span>` : textToHTML(node.props.text ?? '')
       break
     case 'image': {
-      const src = resolve(node.props.src)
+      const src = safeSrc(resolve(node.props.src))
       inner = src ? `<img class="ck-media" src="${esc(src)}" alt="${esc(node.props.alt ?? '')}" loading="lazy" decoding="async">` : ''
       break
     }
     case 'video': {
-      const src = resolve(node.props.src)
+      const src = safeSrc(resolve(node.props.src))
       const flags = [node.props.autoplay && 'autoplay', node.props.loop && 'loop', node.props.muted && 'muted', 'playsinline'].filter(Boolean).join(' ')
       inner = src ? `<video class="ck-media" src="${esc(src)}" ${flags}></video>` : ''
       break

@@ -167,8 +167,21 @@ export function nodeDecls(project: Project, node: CrakenNode, bp: Breakpoint): D
 
 function declsToString(d: Decls) {
   return Object.entries(d)
-    .map(([k, v]) => `${k}:${v}`)
+    .map(([k, v]) => `${k}:${cssValue(String(v))}`)
     .join(';')
+}
+
+/**
+ * Style values come from the project document, which may be a file someone else
+ * made. Nothing in a value may end the declaration, the rule or the <style>
+ * element (the HTML parser closes <style> at "</style>" even inside a CSS
+ * string), and script-capable URL schemes are dropped.
+ */
+export function cssValue(v: string): string {
+  return v
+    .replace(/[<>{};\\]/g, '')
+    .replace(/\/\*|\*\//g, '')
+    .replace(/(java|vb)script\s*:|expression\s*\(/gi, '')
 }
 
 function diff(prev: Decls, next: Decls): Decls {
@@ -259,7 +272,7 @@ export function compileBreakpointCSS(project: Project, page: Page, bp: Breakpoin
 export function compileSiteCSS(project: Project, page: Page): string {
   const nodes = pageNodes(project, page)
   const out: string[] = [BASE_CSS]
-  out.push(`body{background:${project.settings.background}}`)
+  out.push(`body{background:${cssValue(project.settings.background)}}`)
   const prev = new Map<string, Decls>()
   for (const n of nodes) {
     const d = nodeDecls(project, n, 'desktop')
