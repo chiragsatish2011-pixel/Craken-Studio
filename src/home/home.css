@@ -87,7 +87,7 @@
   aspect-ratio: 16 / 10 !important;
 }
 .tpl:hover .tpl-thumb,
-.tpl:focus-within .tpl-thumb {
+.tpl:has(:focus-visible) .tpl-thumb {
   border-color: var(--line-2);
   translate: 0 -2px;
   box-shadow: var(--shadow-pop);
@@ -105,7 +105,7 @@
   transition: opacity 180ms, translate 220ms var(--ease-out);
 }
 .tpl:hover .tpl-actions,
-.tpl:focus-within .tpl-actions {
+.tpl:has(:focus-visible) .tpl-actions {
   opacity: 1;
   translate: 0 0;
 }
@@ -234,4 +234,16 @@
   .tpl-thumb {
     transition: none;
   }
+}
+.home-credits {
+  display: block;
+  margin-top: 6px;
+}
+.home-credits a {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.home-credits a:hover {
+  color: var(--accent-text);
 }

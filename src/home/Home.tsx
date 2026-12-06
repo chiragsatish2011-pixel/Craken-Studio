@@ -104,6 +104,13 @@ export function Home({ open }: { open: (id: string) => void }) {
 
       <footer className="home-foot">
         <span>MIT licensed. No account, no tracking, no AI credits. Your work stays on your device until you publish.</span>
+        <span className="home-credits">
+          Effects inspired by{" "}
+          <a href="https://reactbits.dev" target="_blank" rel="noreferrer noopener">React Bits</a> (
+          <a href="https://reactbits.dev/sponsors" target="_blank" rel="noreferrer noopener">sponsor them</a>) and{" "}
+          <a href="https://coss.com/origin" target="_blank" rel="noreferrer noopener">Origin UI</a>.{" "}
+          <a href="https://github.com/chiragsatish2011-pixel/Craken-Studio/blob/main/docs/CREDITS.md" target="_blank" rel="noreferrer noopener">All credits</a>
+        </span>
       </footer>
     </div>
   )

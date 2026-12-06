@@ -22,7 +22,7 @@ Craken is a static single-page app. Projects live in your browser (IndexedDB) an
 
 The exported site is plain HTML and CSS, plus a small motion runtime (~11 KB) only on pages that animate and three.js only on pages with 3D. Motion respects `prefers-reduced-motion`, split text stays readable to screen readers, and content stays visible when JavaScript is off.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the document model, the motion engine and the export pipeline, [docs/PRINCIPLES.md](docs/PRINCIPLES.md) for the product principles every change is judged against, and [docs/ROADMAP.md](docs/ROADMAP.md) for what is shipped and what is next.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the document model, the motion engine and the export pipeline, [docs/PRINCIPLES.md](docs/PRINCIPLES.md) for the product principles every change is judged against, and [docs/ROADMAP.md](docs/ROADMAP.md) for what is shipped and what is next. Open-source work we build on, and how to sponsor it, is in [docs/CREDITS.md](docs/CREDITS.md).
 
 ## Scripts
 

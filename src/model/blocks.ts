@@ -2,6 +2,7 @@ import { animationFromPreset, presetById } from '../motion/presets'
 import { createNode, createProject, createSection, DEFAULT_SCENE } from './factory'
 import type { CrakenNode, NodeProps, NodeType, Project, Scene3DProps, Style } from './types'
 import { applyOverrides, autoArrangePage } from './responsive'
+import { themeArt } from './art'
 
 /**
  * Section blocks and starter templates — original Craken designs.
@@ -26,6 +27,10 @@ export interface Theme {
 export const THEMES: Record<string, Theme> = {
   ink: { name: 'Ink', bg: '#0d1117', surface: '#161b24', text: '#eef1f6', muted: '#97a0af', accent: '#c9d6ff', accentText: '#0d1117', display: 'Bricolage Grotesque', body: 'Inter', displayWeight: 700, radius: 999 },
   paper: { name: 'Paper', bg: '#f3f4f6', surface: '#ffffff', text: '#16181d', muted: '#5d6370', accent: '#2847ff', accentText: '#ffffff', display: 'Newsreader', body: 'Inter', displayWeight: 500, radius: 6 },
+  studio: { name: 'Studio', bg: '#f4f1ea', surface: '#ebe6db', text: '#1a1814', muted: '#5f5a50', accent: '#1a1814', accentText: '#f4f1ea', display: 'Instrument Serif', body: 'Inter', displayWeight: 400, radius: 999 },
+  product: { name: 'Product', bg: '#0a0b10', surface: '#12141c', text: '#f2f3f8', muted: '#8d93a6', accent: '#7c5cff', accentText: '#ffffff', display: 'Geist', body: 'Geist', displayWeight: 600, radius: 10 },
+  agency: { name: 'Agency', bg: '#0e0e0e', surface: '#181818', text: '#f5f5f0', muted: '#9a9a92', accent: '#d4ff3a', accentText: '#0e0e0e', display: 'Syne', body: 'DM Sans', displayWeight: 700, radius: 0 },
+  bloom: { name: 'Bloom', bg: '#fbefe7', surface: '#f6e2d5', text: '#2a1610', muted: '#7a5a4d', accent: '#e2552d', accentText: '#fff7f2', display: 'Fraunces', body: 'Manrope', displayWeight: 600, radius: 18 },
   forest: { name: 'Forest', bg: '#0f1f17', surface: '#163024', text: '#e3efe6', muted: '#9db8a6', accent: '#e3efe6', accentText: '#0f1f17', display: 'Anton', body: 'Manrope', displayWeight: 400, radius: 0 },
 }
 
@@ -79,6 +84,15 @@ const button = (t: Theme, label: string, style: Partial<Style>, primary = true, 
     ...style,
   },
   anim: anim ?? ['hover-press'],
+})
+
+/** An image slot filled with original starter art that suits the theme. */
+const art = (t: Theme, i: number, style: Partial<Style>, anim: string[] = ['fade-slide', 'hover-grow']): Spec => ({
+  type: 'image',
+  name: 'Image',
+  props: { src: themeArt(isDark(t.bg), i, Math.round(style.w ?? 1200), Math.round(style.h ?? 800)), alt: '' },
+  style: { radius: Math.min(t.radius, 20), fill: t.surface, objectFit: 'cover', ...style },
+  anim,
 })
 
 const scene = (patch: Partial<Scene3DProps>, style: Partial<Style>): Spec => ({ type: 'scene3d', name: '3D Scene', props: { scene: { ...DEFAULT_SCENE, ...patch }, ariaLabel: 'Rotating 3D object' }, style })
@@ -153,9 +167,9 @@ export const BLOCKS: { id: string; name: string; description: string; make: (t: 
       build(
         section('Gallery', 760, 'transparent', [
           text(t, 'Selected work', 'h2', { x: 72, y: 100, w: 700, fontSize: 56 }, ['fade-slide']),
-          { type: 'image', name: 'Image', style: { x: 72, y: 220, w: 624, h: 440, radius: Math.min(t.radius, 16), fill: t.surface }, anim: ['fade-slide', 'hover-grow'] },
-          { type: 'image', name: 'Image', style: { x: 744, y: 220, w: 624, h: 200, radius: Math.min(t.radius, 16), fill: t.surface }, anim: ['fade-slide', 'hover-grow'] },
-          { type: 'image', name: 'Image', style: { x: 744, y: 460, w: 624, h: 200, radius: Math.min(t.radius, 16), fill: t.surface }, anim: ['fade-slide', 'hover-grow'] },
+          art(t, 0, { x: 72, y: 220, w: 624, h: 440 }),
+          art(t, 1, { x: 744, y: 220, w: 624, h: 200 }),
+          art(t, 2, { x: 744, y: 460, w: 624, h: 200 }),
         ]),
       ),
   },
@@ -179,6 +193,103 @@ export const BLOCKS: { id: string; name: string; description: string; make: (t: 
         section('Call to action', 520, t.accent, [
           text(t, 'Ready when you are.', 'h2', { x: 72, y: 170, w: 900, fontSize: 72, color: t.accentText }, ['text-rise-words']),
           button(t, 'Book a call', { x: 72, y: 320, w: 180, h: 56, fill: t.accentText, color: t.accent }, true, ['fade-slide', 'hover-lift']),
+        ]),
+      ),
+  },
+  {
+    id: 'hero-art',
+    name: 'Hero with artwork',
+    description: 'Headline and actions beside a large image that drifts on scroll.',
+    make: (t) =>
+      build(
+        section('Hero', 860, 'transparent', [
+          text(t, 'Name the outcome\nyou deliver.', 'h1', { x: 72, y: 230, w: 640, fontSize: 76, lineHeight: 1.02, letterSpacing: -0.03 }, ['text-blur-words']),
+          text(t, 'Describe who this is for and what changes for them, in a sentence or two.', 'p', { x: 72, y: 440, w: 500, fontSize: 19, lineHeight: 1.55 }, ['fade-slide']),
+          button(t, 'Get started', { x: 72, y: 548, w: 168, h: 54 }, true, ['fade-slide', 'hover-press']),
+          button(t, 'Learn more', { x: 256, y: 548, w: 156, h: 54 }, false, ['fade-slide', 'hover-lift']),
+          art(t, 3, { x: 776, y: 100, w: 592, h: 660 }, ['scale-in', 'scroll-parallax']),
+        ]),
+      ),
+  },
+  {
+    id: 'hero-editorial',
+    name: 'Editorial hero',
+    description: 'A small label over very large centred type.',
+    make: (t) =>
+      build(
+        section('Hero', 880, 'transparent', [
+          text(t, 'Your studio, in three words', 'p', { x: 470, y: 230, w: 500, fontSize: 13, textAlign: 'center', textTransform: 'uppercase', letterSpacing: 0.16, fontWeight: 500 }, ['fade-in']),
+          text(t, 'Work that feels\nmade by hand.', 'h1', { x: 120, y: 280, w: 1200, fontSize: 128, lineHeight: 0.95, textAlign: 'center', letterSpacing: -0.035 }, ['text-rise-words']),
+          text(t, 'One line on what you make and for whom.', 'p', { x: 420, y: 590, w: 600, fontSize: 20, textAlign: 'center' }, ['blur-in']),
+          button(t, 'See the work', { x: 632, y: 670, w: 176, h: 54 }, true, ['scale-in', 'hover-grow']),
+        ]),
+      ),
+  },
+  {
+    id: 'split',
+    name: 'Image and story',
+    description: 'A picture beside a short story and a link.',
+    make: (t) =>
+      build(
+        section('About', 720, 'transparent', [
+          art(t, 4, { x: 72, y: 100, w: 620, h: 520 }, ['wipe-reveal']),
+          text(t, 'A short story about\nwhy you started.', 'h2', { x: 768, y: 160, w: 600, fontSize: 52, lineHeight: 1.08 }, ['fade-slide']),
+          text(t, 'Two or three sentences about your approach. What do you care about that others skip? Say it plainly, the way you would to a friend.', 'p', { x: 768, y: 320, w: 540, fontSize: 18, lineHeight: 1.65 }, ['fade-in']),
+          button(t, 'Read more', { x: 768, y: 480, w: 148, h: 50 }, false, ['fade-slide', 'hover-lift']),
+        ]),
+      ),
+  },
+  {
+    id: 'steps',
+    name: 'Process steps',
+    description: 'Three numbered steps that explain how it works.',
+    make: (t) => {
+      const num = t.accent.toLowerCase() === t.surface.toLowerCase() ? t.text : t.accent
+      const step = (n: string, title: string, body: string, x: number): Spec[] => [
+        text(t, n, 'p', { x, y: 250, w: 360, fontSize: 64, fontFamily: t.display, fontWeight: t.displayWeight, color: num, lineHeight: 1 }, ['fade-slide']),
+        text(t, title, 'h3', { x, y: 350, w: 360, fontSize: 26, lineHeight: 1.2, fontFamily: t.body, fontWeight: 600 }, ['fade-slide']),
+        text(t, body, 'p', { x, y: 398, w: 340, fontSize: 17, lineHeight: 1.6 }, ['fade-in']),
+      ]
+      return build(
+        section('Process', 640, t.surface, [
+          text(t, 'How it works', 'h2', { x: 72, y: 110, w: 800, fontSize: 56, lineHeight: 1.05 }, ['fade-slide']),
+          ...step('01', 'First step', 'What happens first, and what the visitor needs to do.', 72),
+          ...step('02', 'Second step', 'What you do next. Keep it concrete and short.', 540),
+          ...step('03', 'Result', 'What they end up with, in their words rather than yours.', 1008),
+        ]),
+      )
+    },
+  },
+  {
+    id: 'faq',
+    name: 'Questions',
+    description: 'A heading with four questions and short answers.',
+    make: (t) => {
+      const qa = (q: string, a: string, i: number): Spec[] => [
+        text(t, q, 'h3', { x: 600, y: 120 + i * 150, w: 768, fontSize: 22, lineHeight: 1.3, fontFamily: t.body, fontWeight: 600 }, ['fade-slide']),
+        text(t, a, 'p', { x: 600, y: 160 + i * 150, w: 720, fontSize: 17, lineHeight: 1.6 }, ['fade-in']),
+      ]
+      return build(
+        section('Questions', 760, 'transparent', [
+          text(t, 'Questions,\nanswered.', 'h2', { x: 72, y: 110, w: 440, fontSize: 56, lineHeight: 1.05 }, ['fade-slide']),
+          ...qa('The question people ask first?', 'Answer it directly in one or two sentences.', 0),
+          ...qa('What does it cost?', 'Say how pricing works, or where to find out.', 1),
+          ...qa('How long does it take?', 'Give a realistic range and what affects it.', 2),
+          ...qa('What if it is not right for me?', 'Explain what happens next. Reassure without overpromising.', 3),
+        ]),
+      )
+    },
+  },
+  {
+    id: 'contact',
+    name: 'Contact',
+    description: 'A big, clickable email address.',
+    make: (t) =>
+      build(
+        section('Contact', 600, 'transparent', [
+          text(t, 'Have a project in mind?', 'p', { x: 72, y: 170, w: 600, fontSize: 20 }, ['fade-in']),
+          text(t, 'hello@yourname.com', 'h2', { x: 72, y: 220, w: 1300, fontSize: 104, lineHeight: 1, letterSpacing: -0.03 }, ['text-chars-fade']),
+          button(t, 'Write to us', { x: 72, y: 400, w: 160, h: 54 }, true, ['fade-slide', 'hover-press']),
         ]),
       ),
   },
@@ -213,9 +324,13 @@ export interface Template {
 }
 
 export const TEMPLATES: Template[] = [
-  { id: 'launch', name: 'Launch', description: 'Dark product page with a 3D hero and scroll motion.', theme: 'ink', blocks: ['nav', 'hero-3d', 'marquee', 'features', 'cta', 'footer'] },
-  { id: 'portfolio', name: 'Portfolio', description: 'Editorial serif portfolio with a work gallery.', theme: 'paper', blocks: ['nav', 'hero-centered', 'gallery', 'features', 'footer'] },
-  { id: 'event', name: 'Event', description: 'Loud condensed type, looping banner, one big call to action.', theme: 'forest', blocks: ['nav', 'hero-centered', 'marquee', 'cta', 'footer'] },
+  { id: 'launch', name: 'Launch', description: 'Dark product page with a 3D hero and scroll motion.', theme: 'ink', blocks: ['nav', 'hero-3d', 'marquee', 'features', 'steps', 'cta', 'footer'] },
+  { id: 'studio', name: 'Studio', description: 'Warm editorial portfolio set in Instrument Serif.', theme: 'studio', blocks: ['nav', 'hero-editorial', 'gallery', 'split', 'faq', 'contact', 'footer'] },
+  { id: 'product', name: 'Product', description: 'Crisp software page in Geist with a violet accent.', theme: 'product', blocks: ['nav', 'hero-art', 'features', 'steps', 'faq', 'cta', 'footer'] },
+  { id: 'agency', name: 'Agency', description: 'Loud Syne type on black with an acid accent.', theme: 'agency', blocks: ['nav', 'hero-editorial', 'marquee', 'gallery', 'contact', 'footer'] },
+  { id: 'bloom', name: 'Bloom', description: 'Soft Fraunces serif on peach, friendly and warm.', theme: 'bloom', blocks: ['nav', 'hero-art', 'split', 'features', 'cta', 'footer'] },
+  { id: 'portfolio', name: 'Portfolio', description: 'Editorial serif portfolio with a work gallery.', theme: 'paper', blocks: ['nav', 'hero-centered', 'gallery', 'split', 'footer'] },
+  { id: 'event', name: 'Event', description: 'Loud condensed type, looping banner, one big call to action.', theme: 'forest', blocks: ['nav', 'hero-centered', 'marquee', 'steps', 'cta', 'footer'] },
 ]
 
 export function projectFromTemplate(tpl: Template): Project {
