@@ -1,0 +1,54 @@
+== results/raw/e-upd-ok.json
++0ms log:info "Checking for update"
++0ms checking-for-update null
++107ms log:info "Found version 0.1.1 (url: Craken-PoC-Electron-Setup-0.1.1.exe)"
++107ms update-available {"version":"0.1.1","files":[{"url":"Craken-PoC-Electron-Setup-0.1.1.exe","sha512":"s3ASU2CwCM4m0KApUt2qJJdU9M0hwjNl/6VU64SHxJMmFEZxVPcaEzQzffdqZrDME5F2e/V8cewELqbqWJ9B9Q==","size":129459462}],"releaseDate":"2026-12-06T16:04:16.617Z"}
++107ms log:info "Downloading update from Craken-PoC-Electron-Setup-0.1.1.exe"
++112ms log:warn "disableWebInstaller is set to false, you should set it to true if you do not plan on using a web installer. This will default to true in a future version."
++113ms log:info "Download block maps (old: \"http://127.0.0.1:8765/Craken-PoC-Electron-Setup-0.1.0.exe.blockmap\", new: http://127.0.0.1:8765/Craken-PoC-Electron-Setup-0.1.1.exe.blockmap)"
++120ms log:error "Cannot download differentially, fallback to full download: Error: Cannot download \"http://127.0.0.1/Craken-PoC-Electron-Setup-0.1.1.exe.blockmap\", status 404: Not Found\n    at ClientRequest.<anonymous> (C:\\Users\\<user>\\Downloads\\Craken Studio\\.cl
++7598ms log:info "New version 0.1.1 has been downloaded to C:\\Users\\<user>\\AppData\\Local\\craken-desktop-poc-electron-updater\\pending\\Craken-PoC-Electron-Setup-0.1.1.exe"
++7601ms update-downloaded {"version":"0.1.1","downloadedFile":"C:\\Users\\<user>\\AppData\\Local\\craken-desktop-poc-electron-updater\\pending\\Craken-PoC-Electron-Setup-0.1.1.exe"}
+download-progress x8: first {"percent":13.415041072857232,"transferred":17367040,"total":129459462} last {"percent":100,"transferred":129459462,"total":129459462}
+== results/raw/e-upd-offline.json
++0ms log:info "Checking for update"
++0ms checking-for-update null
++13ms log:info "Generated new staging user ID: 23dd68d5-1ac6-5ad0-8702-4e24ca4d5ce4"
++75ms log:error "Error: Error: net::ERR_CONNECTION_REFUSED\n    at SimpleURLLoaderWrapper.<anonymous> (node:internal/electron/js2c/browser_init:4:32604)\n    at SimpleURLLoaderWrapper.emit (node:events:514:28)"
++75ms error {"message":"net::ERR_CONNECTION_REFUSED"}
++75ms rejected {"message":"net::ERR_CONNECTION_REFUSED"}
+== results/raw/e-upd-tampered.json
++0ms log:info "Checking for update"
++0ms checking-for-update null
++94ms log:info "Found version 0.1.1 (url: Craken-PoC-Electron-Setup-0.1.1.exe)"
++94ms update-available {"version":"0.1.1","files":[{"url":"Craken-PoC-Electron-Setup-0.1.1.exe","sha512":"SoDN1KTIIw7BrNLOO2E5gZ6RT0203EbsYh0K3YjV4wVLQ4NZusWZ/B4QHaOenS/iO5/dViWJP2p5+YIScDRiKg==","size":129459462}],"releaseDate":"2026-12-06T16:07:27.429Z"}
++94ms log:info "Downloading update from Craken-PoC-Electron-Setup-0.1.1.exe"
++99ms log:warn "disableWebInstaller is set to false, you should set it to true if you do not plan on using a web installer. This will default to true in a future version."
++100ms log:info "Download block maps (old: \"http://127.0.0.1:8765/Craken-PoC-Electron-Setup-0.1.0.exe.blockmap\", new: http://127.0.0.1:8765/Craken-PoC-Electron-Setup-0.1.1.exe.blockmap)"
++106ms log:error "Cannot download differentially, fallback to full download: Error: Cannot download \"http://127.0.0.1/Craken-PoC-Electron-Setup-0.1.1.exe.blockmap\", status 404: Not Found\n    at ClientRequest.<anonymous> (C:\\Users\\<user>\\Downloads\\Craken Studio\\.cl
++7768ms log:warn "sha512 checksum mismatch after full download of Craken-PoC-Electron-Setup-0.1.1.exe: the downloaded file is corrupted or the published update metadata does not match the uploaded file"
++7768ms log:error "Error: Error: sha512 checksum mismatch, expected SoDN1KTIIw7BrNLOO2E5gZ6RT0203EbsYh0K3YjV4wVLQ4NZusWZ/B4QHaOenS/iO5/dViWJP2p5+YIScDRiKg==, got s3ASU2CwCM4m0KApUt2qJJdU9M0hwjNl/6VU64SHxJMmFEZxVPcaEzQzffdqZrDME5F2e/V8cewELqbqWJ9B9Q==\n    at newError (C:\\Users
++7768ms error {"message":"sha512 checksum mismatch, expected SoDN1KTIIw7BrNLOO2E5gZ6RT0203EbsYh0K3YjV4wVLQ4NZusWZ/B4QHaOenS/iO5/dViWJP2p5+YIScDRiKg==, got s3ASU2CwCM4m0KApUt2qJJdU9M0hwjNl/6VU64SHxJMmFEZxVPcaEzQzffdqZrDME5F2e/V8cewELqbqWJ9B9Q==","code":"ERR_CHECKSUM_MISMATCH
++7768ms rejected {"message":"sha512 checksum mismatch, expected SoDN1KTIIw7BrNLOO2E5gZ6RT0203EbsYh0K3YjV4wVLQ4NZusWZ/B4QHaOenS/iO5/dViWJP2p5+YIScDRiKg==, got s3ASU2CwCM4m0KApUt2qJJdU9M0hwjNl/6VU64SHxJMmFEZxVPcaEzQzffdqZrDME5F2e/V8cewELqbqWJ9B9Q==","code":"ERR_CHECKSUM_MISMATCH
+download-progress x8: first {"percent":12.807567514841056,"transferred":16580608,"total":129459462} last {"percent":100,"transferred":129459462,"total":129459462}
+== results/raw/e-upd-unsigned.json
++0ms log:info "Checking for update"
++0ms checking-for-update null
++90ms log:info "Found version 0.1.1 (url: Craken-PoC-Electron-Setup-0.1.1.exe)"
++90ms update-available {"version":"0.1.1","files":[{"url":"Craken-PoC-Electron-Setup-0.1.1.exe","sha512":"s3ASU2CwCM4m0KApUt2qJJdU9M0hwjNl/6VU64SHxJMmFEZxVPcaEzQzffdqZrDME5F2e/V8cewELqbqWJ9B9Q==","size":129459462}],"releaseDate":"2026-12-06T16:04:16.617Z"}
++90ms log:info "Downloading update from Craken-PoC-Electron-Setup-0.1.1.exe"
++94ms log:warn "disableWebInstaller is set to false, you should set it to true if you do not plan on using a web installer. This will default to true in a future version."
++95ms log:info "Download block maps (old: \"http://127.0.0.1:8765/Craken-PoC-Electron-Setup-0.1.0.exe.blockmap\", new: http://127.0.0.1:8765/Craken-PoC-Electron-Setup-0.1.1.exe.blockmap)"
++99ms log:error "Cannot download differentially, fallback to full download: Error: Cannot download \"http://127.0.0.1/Craken-PoC-Electron-Setup-0.1.1.exe.blockmap\", status 404: Not Found\n    at ClientRequest.<anonymous> (C:\\Users\\<user>\\Downloads\\Craken Studio\\.cl
++7665ms log:info "Verifying signature C:\\Users\\<user>\\AppData\\Local\\craken-desktop-poc-electron-updater\\pending\\temp-Craken-PoC-Electron-Setup-0.1.1.exe"
++8308ms log:warn "Sign verification failed, installer signed with incorrect certificate: publisherNames: Craken Test Publisher, raw info: {\n  \"SignerCertificate\": null,\n  \"TimeStamperCertificate\": null,\n  \"Status\": 1,\n  \"StatusMessage\": \"The form specified for the
++8323ms log:error "Error: Error: New version 0.1.1 is not signed by the application owner: publisherNames: Craken Test Publisher, raw info: {\n  \"SignerCertificate\": null,\n  \"TimeStamperCertificate\": null,\n  \"Status\": 1,\n  \"StatusMessage\": \"The form specified for th
++8323ms error {"message":"New version 0.1.1 is not signed by the application owner: publisherNames: Craken Test Publisher, raw info: {\n  \"SignerCertificate\": null,\n  \"TimeStamperCertificate\": null,\n  \"Status\": 1,\n  \"StatusMessage\": \"The form specified for the s
++8323ms rejected {"message":"New version 0.1.1 is not signed by the application owner: publisherNames: Craken Test Publisher, raw info: {\n  \"SignerCertificate\": null,\n  \"TimeStamperCertificate\": null,\n  \"Status\": 1,\n  \"StatusMessage\": \"The form specified for the s
+download-progress x8: first {"percent":13.212549886851841,"transferred":17104896,"total":129459462} last {"percent":100,"transferred":129459462,"total":129459462}
+== results/raw/e-upd-staging0.json
++0ms log:info "Checking for update"
++0ms checking-for-update null
++63ms log:info "Staging percentage: 0, percentage: 0.7902429636545114, user id: 23dd68d5-1ac6-5ad0-8702-4e24ca4d5ce4"
++63ms log:info "Update for version 0.1.0 is not available (latest version: 0.1.1, downgrade is disallowed)."
++63ms update-not-available {"version":"0.1.1"}

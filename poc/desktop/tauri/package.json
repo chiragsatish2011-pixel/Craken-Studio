@@ -1,0 +1,20 @@
+{
+  "name": "craken-desktop-poc-tauri",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Throwaway proof of concept: Craken in a Tauri 2 shell. Not a product.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "prepare-web": "node prepare.mjs",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-updater": "2.14.1",
+    "@tauri-apps/plugin-shell": "2.6.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

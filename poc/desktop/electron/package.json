@@ -1,0 +1,36 @@
+{
+  "name": "craken-desktop-poc-electron",
+  "productName": "Craken PoC Electron",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Throwaway proof of concept: Craken in an Electron shell. Not a product.",
+  "license": "MIT",
+  "author": "Craken Studio contributors",
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "prepare-app": "node prepare.mjs",
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11",
+    "magic-string": "1.4.5",
+    "parse5": "8.1.1",
+    "rolldown": "1.3.4"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "pngjs": "^7.0.0"
+  },
+  "build": {
+    "appId": "studio.craken.poc.electron",
+    "productName": "Craken PoC Electron",
+    "directories": { "output": "release" },
+    "files": ["main.mjs", "preload.cjs", "app/**", "package.json"],
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": true, "perMachine": false },
+    "publish": [{ "provider": "generic", "url": "http://127.0.0.1:8765/" }]
+  }
+}

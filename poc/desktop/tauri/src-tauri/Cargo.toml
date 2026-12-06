@@ -1,0 +1,16 @@
+# Throwaway PoC. Written against Tauri 2.x docs; NOT compiled on the PoC machine
+# (no Rust toolchain, and Smart App Control blocks the Tauri CLI binary there).
+[package]
+name = "craken-poc-tauri"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
+tauri-plugin-updater = "2.14"
+serde_json = "1"

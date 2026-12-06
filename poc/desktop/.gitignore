@@ -1,0 +1,18 @@
+node_modules/
+probe/dist/
+electron/app/
+electron/release/
+electron/feed/
+tauri/src-tauri/target/
+tauri/src-tauri/gen/
+tauri/src-tauri/binaries/
+tauri/web/
+tauri/feed/
+# Test signing keys must never be committed, even throwaway ones.
+*.key
+*.key.pub
+keys/
+results/raw/
+tauri/engine-bundle/
+results/*.log
+results/*.out

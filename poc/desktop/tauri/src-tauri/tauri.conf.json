@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Craken PoC Tauri",
+  "version": "0.1.0",
+  "identifier": "studio.craken.poc.tauri",
+  "build": { "frontendDist": "../web" },
+  "app": {
+    "windows": [{ "label": "main", "title": "Craken PoC Tauri", "width": 1280, "height": 800 }],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "createUpdaterArtifacts": true,
+    "externalBin": ["binaries/node"],
+    "resources": { "../engine-bundle/": "engine-bundle/" }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "PASTE_THE_PUBLIC_KEY_FROM_tauri_signer_generate_HERE",
+      "endpoints": ["http://127.0.0.1:8766/latest.json"],
+      "dangerousInsecureTransportProtocol": true,
+      "windows": { "installMode": "passive" }
+    }
+  }
+}
