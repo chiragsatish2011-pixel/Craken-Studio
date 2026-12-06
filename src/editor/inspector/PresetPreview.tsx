@@ -8,14 +8,24 @@ import { totalDuration } from '../../motion/evaluate'
  * same runtime that powers the canvas and published sites. Plays on hover or
  * focus only, so a grid of previews costs nothing while idle.
  */
-export function PresetPreview({ anim, sample, active }: { anim: Animation; sample: 'text' | 'box'; active: boolean }) {
+/** How the selected element looks, so a preview shows *its* words on *its* page. */
+export interface PreviewLook {
+  text?: string
+  font?: string
+  color?: string
+  background?: string
+}
+
+export function PresetPreview({ anim, sample, active, look }: { anim: Animation; sample: 'text' | 'box'; active: boolean; look?: PreviewLook }) {
   const host = useRef<HTMLDivElement>(null)
+  const label = look?.text || 'Make it move'
   useEffect(() => {
     const el = host.current
     if (!el) return
     const a: Animation = { ...anim, trigger: anim.trigger === 'scroll' ? 'load' : anim.trigger, timing: { ...anim.timing, delay: 0 } }
     const rt = new CrakenRuntime(el, [{ id: 'pv', anims: [a] }], { mode: 'controlled' })
-    const pieces = a.split === 'none' ? 1 : a.split === 'words' ? 3 : 10
+    const words = label.split(/\s+/).filter(Boolean)
+    const pieces = a.split === 'none' ? 1 : a.split === 'words' ? words.length : words.join('').length
     const finite = totalDuration(a.timing, a.stagger * (pieces - 1))
     const loopLen = (Number.isFinite(finite) ? finite : a.timing.duration * 2) + 0.6
     // resting frame: the end of entrances, the start of loops / hover
@@ -40,13 +50,13 @@ export function PresetPreview({ anim, sample, active }: { anim: Animation; sampl
       cancelAnimationFrame(raf)
       rt.destroy()
     }
-  }, [anim, active])
+  }, [anim, active, label])
 
   return (
-    <div ref={host} className="pp-stage" aria-hidden="true">
+    <div ref={host} className="pp-stage" aria-hidden="true" style={look?.background ? { background: look.background } : undefined}>
       {sample === 'text' ? (
-        <span className="pp-text" data-ck="pv">
-          Make it move
+        <span className="pp-text" data-ck="pv" style={{ fontFamily: look?.font ? `"${look.font}", sans-serif` : undefined, color: look?.color }}>
+          {label}
         </span>
       ) : (
         <span className="pp-box" data-ck="pv" />

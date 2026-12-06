@@ -4,7 +4,7 @@ import { commandById } from './commands'
 
 /* What a right-click offers depends on what is under the pointer: actions for the
    selection, or canvas-level actions on empty space. `null` draws a divider. */
-const ON_SELECTION = ['edit.copy', 'edit.paste', 'edit.duplicate', null, 'arrange.forward', 'arrange.backward', 'arrange.group', 'arrange.ungroup', null, 'arrange.lock', 'arrange.hide', null, 'view.selection', null, 'edit.delete']
+const ON_SELECTION = ['motion.animate', null, 'edit.copy', 'edit.paste', 'edit.duplicate', null, 'arrange.forward', 'arrange.backward', 'arrange.group', 'arrange.ungroup', null, 'arrange.lock', 'arrange.hide', null, 'view.selection', null, 'edit.delete']
 const ON_CANVAS = ['edit.paste', 'page.section', null, 'view.fit', 'view.100', 'ws.rulers', 'page.clear-guides', null, 'ws.minimal', 'site.preview']
 
 export function ContextMenu() {

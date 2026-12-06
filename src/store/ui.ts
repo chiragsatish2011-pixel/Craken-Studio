@@ -26,6 +26,8 @@ interface UIState {
   selectedAnim: string | null
   selectedKeyframe: { anim: string; track: string; kf: string } | null
   previewToken: number // bump to replay entrance previews
+  /** bump to open the Motion library for the selection (right-click → Animate) */
+  motionBrowse: number
   guides: { x: number[]; y: number[] }
   /** live distance labels (artboard design px) while dragging or Alt-hovering */
   measures: Measure[]
@@ -52,6 +54,7 @@ export const useUI = create<UIState>()((set) => ({
   selectedAnim: null,
   selectedKeyframe: null,
   previewToken: 0,
+  motionBrowse: 0,
   guides: { x: [], y: [] },
   measures: [],
   set: (p) => set(p),

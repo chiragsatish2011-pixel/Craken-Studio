@@ -28,7 +28,7 @@ import { toast } from './toast'
 export interface Command {
   id: string
   label: string
-  group: 'Tools' | 'Edit' | 'Arrange' | 'View' | 'Page' | 'Site' | 'Workspace'
+  group: 'Tools' | 'Edit' | 'Arrange' | 'View' | 'Page' | 'Site' | 'Workspace' | 'Motion'
   keys?: string
   /** Hidden from the palette and greyed in menus when false. */
   when?: () => boolean
@@ -72,6 +72,13 @@ export function staticCommands(): Command[] {
 
     { id: 'edit.undo', label: 'Undo', group: 'Edit', keys: 'Ctrl+Z', when: () => useProject.getState().past.length > 0, run: () => useProject.getState().undo() },
     { id: 'edit.redo', label: 'Redo', group: 'Edit', keys: 'Ctrl+Shift+Z', when: () => useProject.getState().future.length > 0, run: () => useProject.getState().redo() },
+    {
+      id: 'motion.animate',
+      label: 'Animate…',
+      group: 'Motion',
+      when: () => ui().selection.length === 1,
+      run: () => ui().set({ rightTab: 'motion', motionBrowse: Date.now() }),
+    },
     { id: 'edit.copy', label: 'Copy', group: 'Edit', keys: 'Ctrl+C', when: hasSel, run: copySelection },
     { id: 'edit.paste', label: 'Paste', group: 'Edit', keys: 'Ctrl+V', run: paste },
     { id: 'edit.duplicate', label: 'Duplicate', group: 'Edit', keys: 'Ctrl+D', when: hasSel, run: () => duplicateSelection() },

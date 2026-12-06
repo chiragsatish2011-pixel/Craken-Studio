@@ -318,6 +318,18 @@ export function addAnimation(nodeId: string, anim: Animation) {
   useUI.getState().set({ selectedAnim: anim.id, previewToken: Date.now() })
 }
 
+/** Swap one animation for another in place (keeps its order), e.g. trying styles in the library. */
+export function replaceAnimation(nodeId: string, oldId: string, anim: Animation) {
+  commit(`Change to ${anim.name}`, (d) => {
+    const n = d.nodes[nodeId]
+    if (!n) return
+    const i = n.animations.findIndex((a) => a.id === oldId)
+    if (i >= 0) n.animations[i] = anim
+    else n.animations.push(anim)
+  })
+  useUI.getState().set({ selectedAnim: anim.id, previewToken: Date.now() })
+}
+
 export function updateAnimation(nodeId: string, animId: string, fn: (a: Draft<Animation>) => void, label = 'Edit animation') {
   commit(label, (d) => {
     const a = d.nodes[nodeId]?.animations.find((x) => x.id === animId)

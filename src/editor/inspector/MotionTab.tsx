@@ -1,14 +1,15 @@
-import { ArrowDown, ArrowUp, Bookmark, Copy, Eye, EyeOff, KeyRound, Play, Plus, RotateCcw, Search, Star, Trash2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { ArrowDown, ArrowUp, Bookmark, Check, Copy, Eye, EyeOff, KeyRound, Play, Plus, RotateCcw, Search, Star, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { EASE_PRESETS, easeLabel } from '../../motion/easing'
 import { animationFromPreset, blankAnimation, buildTracks, CATEGORIES, defaultParams, presetById, PRESETS, type MotionPreset } from '../../motion/presets'
 import type { Animation, CrakenNode, Ease, Trigger } from '../../model/types'
-import { addAnimation, duplicateAnimation, moveAnimation, removeAnimation, savePreset, updateAnimation } from '../../store/ops'
+import { addAnimation, duplicateAnimation, moveAnimation, removeAnimation, replaceAnimation, savePreset, updateAnimation } from '../../store/ops'
+import { resolveStyle } from '../../model/factory'
 import { useProject } from '../../store/project'
 import { useUI } from '../../store/ui'
 import { NumberField, Row, Section, Segmented, Select, Slider, Toggle } from '../controls/controls'
 import { CurveEditor } from './CurveEditor'
-import { PresetPreview } from './PresetPreview'
+import { PresetPreview, type PreviewLook } from './PresetPreview'
 import { uid } from '../../lib/id'
 
 const TRIGGERS: { value: Trigger; label: string; hint: string }[] = [
@@ -19,8 +20,18 @@ const TRIGGERS: { value: Trigger; label: string; hint: string }[] = [
   { value: 'scroll', label: 'Scroll position', hint: 'Progress follows the scroll position (scrubbed).' },
 ]
 
+let consumedBrowse = 0
+
 export function MotionTab({ node }: { node: CrakenNode }) {
   const [browsing, setBrowsing] = useState(node.animations.length === 0)
+  // right-click → Animate… asks for the library, even when animations already exist
+  const browseToken = useUI((s) => s.motionBrowse)
+  useEffect(() => {
+    if (browseToken > consumedBrowse) {
+      consumedBrowse = browseToken
+      setBrowsing(true)
+    }
+  }, [browseToken])
   const selectedAnim = useUI((s) => s.selectedAnim)
   const current = node.animations.find((a) => a.id === selectedAnim) ?? node.animations[0] ?? null
 
@@ -38,12 +49,7 @@ export function MotionTab({ node }: { node: CrakenNode }) {
       </div>
 
       {browsing ? (
-        <MotionLibrary
-          node={node}
-          onApplied={() => {
-            setBrowsing(false)
-          }}
-        />
+        <MotionLibrary node={node} onDone={() => setBrowsing(false)} />
       ) : node.animations.length === 0 ? (
         <div className="empty">
           <p>No animations on this {node.type === 'scene3d' ? 'scene' : 'element'} yet.</p>
@@ -338,49 +344,115 @@ const readList = (k: string): string[] => {
   }
 }
 
-function MotionLibrary({ node, onApplied }: { node: CrakenNode; onApplied: () => void }) {
+const CAT_LABEL: Record<string, string> = { 'Text reveal': 'Text', Entrance: 'Enter', Loop: 'Loop', Hover: 'Hover', Scroll: 'Scroll', Click: 'Click', Exit: 'Exit' }
+
+/** The first few words of an element, short enough to read inside a preview tile. */
+function sampleWords(text: string | undefined, max = 18) {
+  const words = (text ?? '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean)
+  let out = ''
+  for (const w of words) {
+    const next = out ? `${out} ${w}` : w
+    if (next.length > max) break
+    out = next
+  }
+  return out || words[0]?.slice(0, max) || ''
+}
+
+/**
+ * The Motion Library, Canva-style: every tile plays the selected element's own
+ * words in its own font on its own page. Clicking a tile tries it on: a style
+ * from the same group replaces the previous one, clicking the applied tile takes
+ * it off, and the panel stays open so styles can be compared one after another.
+ */
+function MotionLibrary({ node, onDone }: { node: CrakenNode; onDone: () => void }) {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<string>('All')
   const [favs, setFavs] = useState(() => readList(FAV_KEY))
   const [hover, setHover] = useState<string | null>(null)
   const recents = readList(RECENT_KEY)
   const saved = useProject((s) => s.doc!.presets)
+  const background = useProject((s) => s.doc!.settings.background)
+  const bp = useUI((s) => s.breakpoint)
+  const isText = node.type === 'text' || node.type === 'button'
 
+  // text elements see text animations first; everything else in the usual order
+  const cats = useMemo(() => (isText ? ['Text reveal', ...CATEGORIES.filter((c) => c !== 'Text reveal')] : [...CATEGORIES]), [isText])
+  const usable = useMemo(() => PRESETS.filter((p) => !p.appliesTo || p.appliesTo.includes(node.type)), [node.type])
   const list = useMemo(() => {
     const ql = q.trim().toLowerCase()
-    return PRESETS.filter((p) => !p.appliesTo || p.appliesTo.includes(node.type))
+    return usable
       .filter((p) => cat === 'All' || (cat === 'Favourites' ? favs.includes(p.id) : cat === 'Recent' ? recents.includes(p.id) : p.category === cat))
-      .filter((p) => !ql || `${p.name} ${p.description} ${p.category}`.toLowerCase().includes(ql))
+      .filter((p) => !ql || `${p.name} ${p.description} ${p.category} ${CAT_LABEL[p.category]}`.toLowerCase().includes(ql))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, cat, favs, node.type])
+  }, [q, cat, favs, usable])
   const previews = useMemo(() => Object.fromEntries(PRESETS.map((p) => [p.id, animationFromPreset(p)])), [])
 
+  const look = useMemo<PreviewLook>(() => {
+    const st = resolveStyle(node, bp)
+    return { text: isText ? sampleWords(node.props.text) : undefined, font: st.fontFamily, color: isText ? st.color : undefined, background }
+  }, [node, bp, isText, background])
+
+  const applied = new Map(node.animations.filter((a) => a.presetId).map((a) => [a.presetId!, a]))
+
   const apply = (p: MotionPreset) => {
-    addAnimation(node.id, animationFromPreset(p))
+    const on = applied.get(p.id)
+    if (on) return removeAnimation(node.id, on.id)
+    const fresh = animationFromPreset(p)
+    const sameGroup = node.animations.find((a) => presetById(a.presetId)?.category === p.category)
+    if (sameGroup) replaceAnimation(node.id, sameGroup.id, fresh)
+    else addAnimation(node.id, fresh)
     localStorage.setItem(RECENT_KEY, JSON.stringify([p.id, ...recents.filter((r) => r !== p.id)].slice(0, 8)))
-    onApplied()
   }
   const toggleFav = (id: string) => {
     const next = favs.includes(id) ? favs.filter((f) => f !== id) : [...favs, id]
     setFavs(next)
     localStorage.setItem(FAV_KEY, JSON.stringify(next))
   }
-  const isText = node.type === 'text' || node.type === 'button'
+
+  const tile = (p: MotionPreset) => {
+    const on = applied.has(p.id)
+    return (
+      <div
+        key={p.id}
+        className={`lib-card${on ? ' is-on' : ''}`}
+        onPointerEnter={() => setHover(p.id)}
+        onPointerLeave={() => setHover((h) => (h === p.id ? null : h))}
+        onFocus={() => setHover(p.id)}
+        onBlur={() => setHover((h) => (h === p.id ? null : h))}
+      >
+        <button className="lib-apply" onClick={() => apply(p)} title={on ? `Remove ${p.name}` : p.description} aria-pressed={on}>
+          <PresetPreview anim={previews[p.id]} sample={isText ? 'text' : 'box'} active={hover === p.id} look={look} />
+          <span className="lib-name">{p.name}</span>
+          <span className="lib-cat">{on ? 'Applied · click to remove' : p.description}</span>
+        </button>
+        {on && (
+          <span className="lib-on" aria-hidden="true">
+            <Check size={11} />
+          </span>
+        )}
+        <button className={`lib-fav${favs.includes(p.id) ? ' on' : ''}`} aria-label={favs.includes(p.id) ? 'Remove favourite' : 'Add favourite'} onClick={() => toggleFav(p.id)}>
+          <Star size={12} />
+        </button>
+      </div>
+    )
+  }
+
+  const grouped = cat === 'All' && !q.trim()
 
   return (
     <div className="lib">
       <label className="lib-search">
         <Search size={13} />
-        <input className="input" placeholder="Search effects" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search effects" />
+        <input className="input" placeholder="Search animations" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search animations" />
       </label>
       <div className="lib-cats" role="tablist" aria-label="Categories">
-        {['All', ...CATEGORIES, 'Favourites', 'Recent'].map((c) => (
+        {['All', ...cats, 'Favourites', 'Recent'].map((c) => (
           <button key={c} role="tab" aria-selected={cat === c} className="chip" onClick={() => setCat(c)}>
-            {c}
+            {CAT_LABEL[c] ?? c}
           </button>
         ))}
       </div>
-      {saved.length > 0 && cat === 'All' && !q && (
+      {saved.length > 0 && grouped && (
         <div className="lib-saved">
           <span className="label">My presets</span>
           {saved.map((s) => (
@@ -391,7 +463,6 @@ function MotionLibrary({ node, onApplied }: { node: CrakenNode; onApplied: () =>
                 const a: Animation = JSON.parse(JSON.stringify(s.animation))
                 a.id = uid('an')
                 addAnimation(node.id, a)
-                onApplied()
               }}
             >
               <Bookmark size={11} /> {s.name}
@@ -399,39 +470,45 @@ function MotionLibrary({ node, onApplied }: { node: CrakenNode; onApplied: () =>
           ))}
         </div>
       )}
-      <div className="lib-grid">
-        {list.map((p) => (
-          <div
-            key={p.id}
-            className="lib-card"
-            onPointerEnter={() => setHover(p.id)}
-            onPointerLeave={() => setHover((h) => (h === p.id ? null : h))}
-            onFocus={() => setHover(p.id)}
-            onBlur={() => setHover((h) => (h === p.id ? null : h))}
-          >
-            <button className="lib-apply" onClick={() => apply(p)} title={p.description}>
-              <PresetPreview anim={previews[p.id]} sample={isText || p.category === 'Text reveal' ? 'text' : 'box'} active={hover === p.id} />
-              <span className="lib-name">{p.name}</span>
-              <span className="lib-cat">{p.category}</span>
-            </button>
-            <button className={`lib-fav${favs.includes(p.id) ? ' on' : ''}`} aria-label={favs.includes(p.id) ? 'Remove favourite' : 'Add favourite'} onClick={() => toggleFav(p.id)}>
-              <Star size={12} />
-            </button>
-          </div>
-        ))}
-        {list.length === 0 && <p className="hint">No effects match. Try another category.</p>}
-      </div>
+      {grouped ? (
+        cats.map((c) => {
+          const items = list.filter((p) => p.category === c)
+          if (!items.length) return null
+          return (
+            <section key={c} className="lib-group" aria-label={`${CAT_LABEL[c]} animations`}>
+              <h4 className="lib-group-h">
+                {CAT_LABEL[c]} <span>{items.length}</span>
+              </h4>
+              <div className="lib-grid">{items.map(tile)}</div>
+            </section>
+          )
+        })
+      ) : (
+        <div className="lib-grid">
+          {list.map(tile)}
+          {list.length === 0 && <p className="hint">No animations match. Try another word or category.</p>}
+        </div>
+      )}
       <button
         className="btn btn-ghost lib-blank"
         onClick={() => {
-          const a = blankAnimation()
-          addAnimation(node.id, a)
+          addAnimation(node.id, blankAnimation())
           useUI.getState().set({ timelineOpen: true })
-          onApplied()
+          onDone()
         }}
       >
         <Plus size={13} /> Start from blank keyframes
       </button>
+      {node.animations.length > 0 && (
+        <div className="lib-foot">
+          <span>
+            {node.animations.length} animation{node.animations.length === 1 ? '' : 's'} on this element
+          </span>
+          <button className="btn btn-primary" onClick={onDone}>
+            Edit timing
+          </button>
+        </div>
+      )}
     </div>
   )
 }

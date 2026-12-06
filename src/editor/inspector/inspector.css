@@ -286,13 +286,11 @@
   width: 100%;
   padding-left: 28px;
 }
+/* chips wrap onto a second line rather than hiding off the edge */
 .lib-cats {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  overflow-x: auto;
-  margin: 0 -12px;
-  padding: 0 12px 2px;
-  scrollbar-width: none;
 }
 .lib-cats::-webkit-scrollbar {
   display: none;
@@ -370,6 +368,58 @@
 .lib-fav.on svg {
   fill: currentColor;
 }
+.lib-group {
+  display: grid;
+  gap: 6px;
+}
+.lib-group-h {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 4px 0 0;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.lib-group-h span {
+  color: var(--text-3);
+  font-weight: 400;
+}
+.lib-card.is-on .lib-apply {
+  border-color: var(--motion);
+  box-shadow: inset 0 0 0 1px var(--motion);
+}
+.lib-on {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--motion);
+  color: #fff;
+}
+.lib-cat {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lib-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 -12px -14px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--ink-1);
+  color: var(--text-2);
+  font-size: 11px;
+}
 .lib-blank {
   justify-content: center;
 }
@@ -379,14 +429,17 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: 64px;
+  height: 72px;
   overflow: hidden;
+  perspective: 300px;
   border-radius: var(--radius-s);
   background: var(--ink-0);
 }
 .pp-text {
+  max-width: calc(100% - 16px);
+  overflow: hidden;
   color: var(--text);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
