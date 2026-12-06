@@ -156,6 +156,8 @@ export type AnimProperty =
   | 'clipBottom'
   | 'clipLeft'
   | 'letterSpacing'
+  /** drives a TextEffect: 0 = the effect's start, 1 = the real text */
+  | 'textReveal'
 
 export interface Keyframe {
   id: string
@@ -165,6 +167,21 @@ export interface Keyframe {
   /** ease of the segment that ENDS at this keyframe; falls back to the animation ease */
   ease?: Ease
 }
+
+/**
+ * Effects that change the words themselves while they play. They read the
+ * animation's `textReveal` track, so timing, easing and triggers work as for
+ * any other animation. Screen readers always get the real text.
+ */
+export type TextEffect =
+  /** letters start as random characters and settle left to right */
+  | { kind: 'scramble'; charset: 'letters' | 'symbols' | 'binary' }
+  /** the last word cycles through `words` (comma-separated), starting with the real one */
+  | { kind: 'rotate'; words: string }
+  /** the first number in the text counts up from `from` */
+  | { kind: 'count'; from: number }
+  /** a line or marker is drawn under, behind or through the text */
+  | { kind: 'mark'; style: 'underline' | 'highlight' | 'strike'; color: string }
 
 export interface Track {
   id: string
@@ -208,6 +225,8 @@ export interface Animation {
   /** text splitting for per-character / per-word staggers */
   split: 'none' | 'chars' | 'words'
   stagger: number // seconds between split pieces
+  /** optional effect on the words themselves (scramble, count-up…) */
+  text?: TextEffect
   /** scroll trigger: viewport fractions where progress is 0 and 1 */
   scroll: { start: number; end: number }
 }

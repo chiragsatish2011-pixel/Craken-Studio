@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Bookmark, Check, Copy, Eye, EyeOff, KeyRound, Play, Plus, RotateCcw, Search, Star, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { EASE_PRESETS, easeLabel } from '../../motion/easing'
-import { animationFromPreset, blankAnimation, buildTracks, CATEGORIES, defaultParams, presetById, PRESETS, type MotionPreset } from '../../motion/presets'
+import { animationFromPreset, blankAnimation, buildTracks, CATEGORIES, defaultParams, presetById, PRESETS, TEXT_CATEGORIES, type MotionPreset } from '../../motion/presets'
 import type { Animation, CrakenNode, Ease, Trigger } from '../../model/types'
 import { addAnimation, duplicateAnimation, moveAnimation, removeAnimation, replaceAnimation, savePreset, updateAnimation } from '../../store/ops'
 import { resolveStyle } from '../../model/factory'
@@ -168,6 +168,11 @@ function AnimEditor({ node, anim }: { node: CrakenNode; anim: Animation }) {
                   onCommit={(v) => upd((a) => applyParam(a, preset, p.key, v), `Change ${p.label.toLowerCase()}`)}
                 />
               </Row>
+            ) : p.kind === 'text' ? (
+              <Row key={p.key} label={p.label}>
+                <TextParam label={p.label} value={String(anim.params![p.key] ?? p.default)} onCommit={(v) => upd((a) => applyParam(a, preset, p.key, v), `Change ${p.label.toLowerCase()}`)} />
+                {p.hint && <p className="hint">{p.hint}</p>}
+              </Row>
             ) : (
               <Row key={p.key} label={p.label}>
                 <Segmented aria-label={p.label} value={String(anim.params![p.key] ?? p.default)} onChange={(v) => upd((a) => applyParam(a, preset, p.key, v), `Change ${p.label.toLowerCase()}`)} options={p.options} />
@@ -283,6 +288,7 @@ function AnimEditor({ node, anim }: { node: CrakenNode; anim: Animation }) {
                 a.timing = fresh.timing
                 a.split = fresh.split
                 a.stagger = fresh.stagger
+                a.text = fresh.text
               }, 'Reset animation')
             }
           >
@@ -330,6 +336,30 @@ function EaseDetails({ anim, nodeId }: { anim: Animation; nodeId: string }) {
 function applyParam(a: Animation, preset: MotionPreset, key: string, v: number | string) {
   a.params = { ...(a.params ?? defaultParams(preset)), [key]: v }
   a.tracks = buildTracks(preset, a.params)
+  if (preset.text) a.text = preset.text(a.params)
+  if (preset.duration_) a.timing.duration = preset.duration_(a.params)
+}
+
+/** A short text setting (e.g. rotating words). Saves on Enter or when focus leaves, so typing is one undo step. */
+function TextParam({ value, label, onCommit }: { value: string; label: string; onCommit: (v: string) => void }) {
+  const [draft, setDraft] = useState(value)
+  useEffect(() => setDraft(value), [value])
+  const commit = () => draft !== value && onCommit(draft)
+  return (
+    <input
+      className="input"
+      aria-label={label}
+      value={draft}
+      maxLength={200}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        e.stopPropagation() // typing must not trigger editor shortcuts (Delete, arrows…)
+        if (e.key === 'Enter') commit()
+        if (e.key === 'Escape') setDraft(value)
+      }}
+    />
+  )
 }
 
 // ------------------------------------------------------------------ library
@@ -344,7 +374,7 @@ const readList = (k: string): string[] => {
   }
 }
 
-const CAT_LABEL: Record<string, string> = { 'Text reveal': 'Text', Entrance: 'Enter', Loop: 'Loop', Hover: 'Hover', Scroll: 'Scroll', Click: 'Click', Exit: 'Exit' }
+const CAT_LABEL: Record<string, string> = { 'Text reveal': 'Reveal', 'Text effect': 'Effects', 'Text mark': 'Marks', Entrance: 'Enter', Loop: 'Loop', Hover: 'Hover', Scroll: 'Scroll', Click: 'Click', Exit: 'Exit' }
 
 /** The first few words of an element, short enough to read inside a preview tile. */
 function sampleWords(text: string | undefined, max = 18) {
@@ -376,8 +406,12 @@ function MotionLibrary({ node, onDone }: { node: CrakenNode; onDone: () => void 
   const isText = node.type === 'text' || node.type === 'button'
 
   // text elements see text animations first; everything else in the usual order
-  const cats = useMemo(() => (isText ? ['Text reveal', ...CATEGORIES.filter((c) => c !== 'Text reveal')] : [...CATEGORIES]), [isText])
   const usable = useMemo(() => PRESETS.filter((p) => !p.appliesTo || p.appliesTo.includes(node.type)), [node.type])
+  // only groups this element can use get a chip
+  const cats = useMemo(() => {
+    const order = isText ? [...TEXT_CATEGORIES, ...CATEGORIES.filter((c) => !TEXT_CATEGORIES.includes(c))] : [...CATEGORIES]
+    return order.filter((c) => usable.some((p) => p.category === c))
+  }, [isText, usable])
   const list = useMemo(() => {
     const ql = q.trim().toLowerCase()
     return usable

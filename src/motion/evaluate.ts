@@ -23,6 +23,7 @@ export const IDENTITY: Record<AnimProperty, number> = {
   clipBottom: 0,
   clipLeft: 0,
   letterSpacing: 0,
+  textReveal: 1,
 }
 
 const MULTIPLICATIVE = new Set<AnimProperty>(['scale', 'scaleX', 'scaleY', 'opacity'])

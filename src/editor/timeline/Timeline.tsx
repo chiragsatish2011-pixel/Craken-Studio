@@ -28,6 +28,7 @@ const PROPS: { value: AnimProperty; label: string }[] = [
   { value: 'clipBottom', label: 'Mask bottom' },
   { value: 'clipLeft', label: 'Mask left' },
   { value: 'letterSpacing', label: 'Letter spacing' },
+  { value: 'textReveal', label: 'Text effect' },
 ]
 const propLabel = (p: AnimProperty) => PROPS.find((x) => x.value === p)?.label ?? p
 const LABEL_W = 200

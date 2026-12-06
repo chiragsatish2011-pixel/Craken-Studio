@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Animation } from '../../model/types'
 import { CrakenRuntime } from '../../runtime/runtime'
 import { totalDuration } from '../../motion/evaluate'
+import { findNumber } from '../../motion/textEffects'
 
 /**
  * A live, looping preview of an animation recipe on a sample element — the
@@ -18,7 +19,9 @@ export interface PreviewLook {
 
 export function PresetPreview({ anim, sample, active, look }: { anim: Animation; sample: 'text' | 'box'; active: boolean; look?: PreviewLook }) {
   const host = useRef<HTMLDivElement>(null)
-  const label = look?.text || 'Make it move'
+  const own = look?.text || 'Make it move'
+  // a count-up needs a number to show anything; borrow one when the element has none
+  const label = anim.text?.kind === 'count' && !findNumber(own) ? '12,400+ users' : own
   useEffect(() => {
     const el = host.current
     if (!el) return

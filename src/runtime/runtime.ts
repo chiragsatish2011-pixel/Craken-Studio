@@ -1,5 +1,6 @@
 import type { Animation } from '../model/types'
 import { compose, iterationProgress, sampleAnimation, toCSS, totalDuration, type Values } from '../motion/evaluate'
+import { countValue, findNumber, markCSS, rotateFrame, rotateList, scrambleText } from '../motion/textEffects'
 
 /**
  * Craken motion runtime. Applies Animation documents to DOM elements.
@@ -47,6 +48,10 @@ interface ElementState {
   originalHTML: string | null
   players: Player[]
   cleanups: (() => void)[]
+  /** the one effect allowed to rewrite this element's words, and how to draw it */
+  textFx: { anim: Animation; render: (v: number) => void } | null
+  /** the drawn underline / highlight / strike */
+  mark: { anim: Animation; render: (v: number) => void } | null
 }
 
 const ANIM_PROPS = ['translate', 'rotate', 'scale', 'transform', 'opacity', 'filter', 'clipPath', 'letterSpacing'] as const
@@ -90,7 +95,12 @@ export class CrakenRuntime {
       if (!el) continue
       const anims = entry.anims.filter((a) => a.enabled && a.tracks.length > 0)
       if (!anims.length) continue
-      const split = anims.find((a) => a.split !== 'none')?.split ?? 'none'
+      // A word-rewriting effect and split text cannot share an element (the split
+      // spans would be overwritten every frame), so the rewrite wins and split
+      // animations move the whole element instead.
+      const content = anims.find((a) => a.text && a.text.kind !== 'mark')
+      const markAnim = anims.find((a) => a.text?.kind === 'mark')
+      const split = content ? 'none' : (anims.find((a) => a.split !== 'none')?.split ?? 'none')
       const st: ElementState = {
         el,
         self: { el, base: readBase(el) },
@@ -99,14 +109,16 @@ export class CrakenRuntime {
         originalHTML: null,
         players: [],
         cleanups: [],
+        textFx: null,
+        mark: null,
       }
-      if (split !== 'none') {
-        const host = el.querySelector<HTMLElement>('[data-ck-text]') ?? el
-        st.originalHTML = host.innerHTML
-        st.pieces = splitText(host, split).map((p) => ({ el: p, base: readBase(p) }))
-      }
+      const host = el.querySelector<HTMLElement>('[data-ck-text]') ?? el
+      if (split !== 'none' || content || markAnim) st.originalHTML = host.innerHTML
+      if (markAnim) st.mark = { anim: markAnim, render: setupMark(host, markAnim) }
+      if (content) st.textFx = { anim: content, render: setupContentEffect(host, content) }
+      if (split !== 'none') st.pieces = splitText(host, split).map((p) => ({ el: p, base: readBase(p) }))
       for (const anim of anims) {
-        const targets = anim.split !== 'none' && st.pieces.length ? st.pieces : [st.self]
+        const targets = anim.split !== 'none' && !anim.text && st.pieces.length ? st.pieces : [st.self]
         st.players.push({ anim, targets, elapsed: 0, dir: 1, active: false, scrollP: 0, visible: true })
       }
       this.states.push(st)
@@ -288,6 +300,9 @@ export class CrakenRuntime {
             const { p: prog } = iterationProgress(p.anim.timing, p.elapsed, i * p.anim.stagger)
             v = sampleAnimation(p.anim, prog)
           }
+          const fx = st.textFx?.anim === p.anim ? st.textFx : st.mark?.anim === p.anim ? st.mark : null
+          // Reduced motion: words are never scrambled or swapped; they simply read correctly.
+          if (fx) fx.render(this.opts.reducedMotion ? 1 : (v.textReveal ?? 1))
           const list = byTarget.get(tg)
           if (list) list.push(v)
           else byTarget.set(tg, [v])
@@ -320,8 +335,8 @@ export class CrakenRuntime {
       clearCSS(st.el)
       if (st.originalHTML !== null) {
         const host = st.el.querySelector<HTMLElement>('[data-ck-text]') ?? st.el
-        // Only undo our own split: if a framework re-rendered the text meanwhile, leave its content alone.
-        if (host.querySelector('.ck-sr')) host.innerHTML = st.originalHTML
+        // Only undo our own changes: if a framework re-rendered the text meanwhile, leave its content alone.
+        if (host.querySelector('.ck-sr, .ck-ul')) host.innerHTML = st.originalHTML
       }
     }
     this.states = []
@@ -360,6 +375,109 @@ function clearCSS(el: HTMLElement) {
 
 function cssEscape(s: string) {
   return s.replace(/["\\]/g, '\\$&')
+}
+
+// ----------------------------------------------------------------- text effects
+
+/** Move every child of `host` into a new span and return it. */
+function wrapChildren(host: HTMLElement, className: string): HTMLElement {
+  const w = document.createElement('span')
+  w.className = className
+  while (host.firstChild) w.appendChild(host.firstChild)
+  host.appendChild(w)
+  return w
+}
+
+function textNodes(root: Node): Text[] {
+  const out: Text[] = []
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) out.push(n as Text)
+  return out
+}
+
+/** Cut `len` characters at `index` out of a text node into their own span. */
+function isolate(node: Text, index: number, len: number, className: string): HTMLElement {
+  const rest = node.splitText(index)
+  rest.splitText(len)
+  const span = document.createElement('span')
+  span.className = className
+  rest.parentNode!.replaceChild(span, rest)
+  span.textContent = rest.data
+  return span
+}
+
+/**
+ * Prepare an element for an effect that rewrites its words. The visible copy
+ * is hidden from screen readers and a plain copy of the real text is added for
+ * them, so assistive tech never reads "X7#Q" or a half-counted number.
+ */
+function setupContentEffect(host: HTMLElement, anim: Animation): (v: number) => void {
+  const fx = anim.text!
+  const real = host.textContent ?? ''
+  const box = wrapChildren(host, 'ck-tx')
+  box.setAttribute('aria-hidden', 'true')
+  const sr = document.createElement('span')
+  sr.className = 'ck-sr'
+  sr.textContent = real
+  sr.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'
+  host.appendChild(sr)
+
+  if (fx.kind === 'scramble') {
+    const nodes = textNodes(box).map((n) => ({ n, text: n.data }))
+    const total = nodes.reduce((s, x) => s + Array.from(x.text).length, 0)
+    let lastV = NaN
+    return (v) => {
+      if (v === lastV) return
+      lastV = v
+      let offset = 0
+      for (const x of nodes) {
+        const next = scrambleText(x.text, v, fx.charset, offset, total)
+        if (x.n.data !== next) x.n.data = next
+        offset += Array.from(x.text).length
+      }
+    }
+  }
+
+  if (fx.kind === 'count') {
+    for (const n of textNodes(box)) {
+      const hit = findNumber(n.data)
+      if (!hit) continue
+      const span = isolate(n, hit.index, hit.raw.length, 'ck-num')
+      span.style.fontVariantNumeric = 'tabular-nums' // digits keep one width, so the line does not jitter
+      return (v) => {
+        const next = countValue(hit.raw, Number(fx.from) || 0, v)
+        if (span.textContent !== next) span.textContent = next
+      }
+    }
+    return () => {} // nothing to count
+  }
+
+  if (fx.kind === 'rotate') {
+    const nodes = textNodes(box)
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const m = /(\S+)\s*$/.exec(nodes[i].data)
+      if (!m) continue
+      const span = isolate(nodes[i], m.index, m[1].length, 'ck-rw')
+      span.style.display = 'inline-block'
+      const list = rotateList(m[1], String(fx.words ?? ''))
+      return (v) => {
+        const f = rotateFrame(list, v)
+        if (span.textContent !== f.word) span.textContent = f.word
+        span.style.transform = f.y ? `translateY(${f.y}em)` : ''
+        span.style.opacity = f.opacity < 1 ? String(f.opacity) : ''
+      }
+    }
+    return () => {}
+  }
+  return () => {}
+}
+
+/** Wrap the text in a span whose background draws the mark; returns how to draw it at v. */
+function setupMark(host: HTMLElement, anim: Animation): (v: number) => void {
+  const fx = anim.text as Extract<NonNullable<Animation['text']>, { kind: 'mark' }>
+  const span = wrapChildren(host, 'ck-ul')
+  span.style.backgroundRepeat = 'no-repeat'
+  return (v) => Object.assign(span.style, markCSS(fx.style, fx.color, v))
 }
 
 /** Wrap words (and optionally characters) in inline-block spans. Returns the animated pieces in reading order. */

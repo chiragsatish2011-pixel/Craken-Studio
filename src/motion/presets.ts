@@ -1,6 +1,7 @@
 import { uid } from '../lib/id'
-import type { AnimProperty, Animation, Ease, Keyframe, NodeType, Provenance, Track, Trigger } from '../model/types'
+import type { AnimProperty, Animation, Ease, Keyframe, NodeType, Provenance, TextEffect, Track, Trigger } from '../model/types'
 import { EASE_PRESETS } from './easing'
+import { rotateList } from './textEffects'
 
 /**
  * The Motion Library. Every preset is a *recipe*: parameters in, editable
@@ -19,13 +20,17 @@ export const CRAKEN_ORIGINAL: Provenance = {
   redistribute: true,
 }
 
-export type PresetCategory = 'Entrance' | 'Text reveal' | 'Hover' | 'Click' | 'Scroll' | 'Loop' | 'Exit'
+export type PresetCategory = 'Entrance' | 'Text reveal' | 'Text effect' | 'Text mark' | 'Hover' | 'Click' | 'Scroll' | 'Loop' | 'Exit'
 
-export const CATEGORIES: PresetCategory[] = ['Entrance', 'Text reveal', 'Hover', 'Scroll', 'Loop', 'Click', 'Exit']
+/** The three text groups sit together: reveals move the letters, effects change the words, marks draw on them. */
+export const TEXT_CATEGORIES: PresetCategory[] = ['Text reveal', 'Text effect', 'Text mark']
+
+export const CATEGORIES: PresetCategory[] = ['Entrance', ...TEXT_CATEGORIES, 'Hover', 'Scroll', 'Loop', 'Click', 'Exit']
 
 export type ParamDef =
   | { key: string; label: string; kind: 'number'; min: number; max: number; step: number; unit?: string; default: number }
   | { key: string; label: string; kind: 'select'; options: { value: string; label: string }[]; default: string }
+  | { key: string; label: string; kind: 'text'; default: string; hint?: string }
 
 export interface MotionPreset {
   id: string
@@ -42,7 +47,41 @@ export interface MotionPreset {
   split?: Animation['split']
   stagger?: number
   build: (p: Record<string, number | string>) => { property: AnimProperty; frames: [number, number][] }[]
+  /** effects that change the words themselves; they read the `textReveal` track */
+  text?: (p: Record<string, number | string>) => TextEffect
+  /** when a setting decides the length (e.g. seconds per rotating word × words) */
+  duration_?: (p: Record<string, number | string>) => number
 }
+
+/** textReveal from 0 (effect start) to 1 (the real text) */
+const reveal = { property: 'textReveal' as const, frames: [[0, 0], [1, 1]] as [number, number][] }
+
+const MARK_COLORS: ParamDef = {
+  key: 'color',
+  label: 'Colour',
+  kind: 'select',
+  options: [
+    { value: 'currentColor', label: 'Text' },
+    { value: 'rgb(255 205 40 / 0.55)', label: 'Yellow' },
+    { value: 'rgb(110 231 183 / 0.55)', label: 'Mint' },
+    { value: 'rgb(249 168 212 / 0.6)', label: 'Pink' },
+    { value: 'rgb(125 170 255 / 0.5)', label: 'Blue' },
+  ],
+  default: 'currentColor',
+}
+const markPreset = (id: string, name: string, style: 'underline' | 'highlight' | 'strike', description: string, color = 'currentColor'): MotionPreset => ({
+  id,
+  name,
+  category: 'Text mark',
+  description,
+  trigger: 'inView',
+  appliesTo: ['text', 'button'],
+  params: [{ ...MARK_COLORS, default: color }],
+  duration: style === 'highlight' ? 0.9 : 0.8,
+  ease: 'easeInOut',
+  build: () => [reveal],
+  text: (p) => ({ kind: 'mark', style, color: String(p.color) }),
+})
 
 const ease = (id: string): Ease => EASE_PRESETS.find((e) => e.id === id)!.ease
 
@@ -357,6 +396,67 @@ export const PRESETS: MotionPreset[] = [
     stagger: 0.02,
     build: (p) => [{ property: 'y', frames: [[0, 0], [1, -Number(p.distance)]] }],
   },
+  // ---------------------------------------------------------- text effects (the words change)
+  {
+    id: 'text-scramble',
+    name: 'Scramble',
+    category: 'Text effect',
+    description: 'Random characters settle into the real words, left to right.',
+    trigger: 'inView',
+    appliesTo: ['text', 'button'],
+    params: [
+      {
+        key: 'charset',
+        label: 'Characters',
+        kind: 'select',
+        options: [
+          { value: 'letters', label: 'Letters' },
+          { value: 'symbols', label: 'Symbols' },
+          { value: 'binary', label: '0 1' },
+        ],
+        default: 'letters',
+      },
+    ],
+    duration: 1.2,
+    ease: 'linear',
+    build: () => [reveal],
+    text: (p) => ({ kind: 'scramble', charset: String(p.charset) as 'letters' | 'symbols' | 'binary' }),
+  },
+  {
+    id: 'text-count-up',
+    name: 'Count up',
+    category: 'Text effect',
+    description: 'The number in the text counts up — “12,400 customers”, “4.9 stars”.',
+    trigger: 'inView',
+    appliesTo: ['text', 'button'],
+    params: [{ key: 'from', label: 'Count from', kind: 'number', min: -1e9, max: 1e9, step: 1, default: 0 }],
+    duration: 1.8,
+    ease: 'expoOut',
+    build: () => [reveal],
+    text: (p) => ({ kind: 'count', from: Number(p.from) || 0 }),
+  },
+  {
+    id: 'text-rotate-words',
+    name: 'Rotating word',
+    category: 'Text effect',
+    description: 'The last word keeps changing — “Websites that feel fast / alive / yours”.',
+    trigger: 'load',
+    appliesTo: ['text', 'button'],
+    params: [
+      { key: 'words', label: 'Words', kind: 'text', default: 'alive, bold, yours', hint: 'Separate with commas. Your own last word shows first.' },
+      { key: 'hold', label: 'Each word', kind: 'number', min: 0.6, max: 8, step: 0.1, unit: 's', default: 2 },
+    ],
+    duration: 8,
+    ease: 'linear',
+    repeat: -1,
+    build: () => [reveal],
+    text: (p) => ({ kind: 'rotate', words: String(p.words ?? '') }),
+    duration_: (p) => Number(p.hold || 2) * rotateList('', String(p.words ?? '')).length,
+  },
+  // ---------------------------------------------------------- text marks (drawn on the words)
+  markPreset('text-underline', 'Underline draw', 'underline', 'A line draws itself under the text.'),
+  markPreset('text-highlight', 'Highlighter', 'highlight', 'A marker stroke sweeps behind the words.', 'rgb(255 205 40 / 0.55)'),
+  markPreset('text-strike', 'Strike through', 'strike', 'A line crosses the words out — for “old price” moments.'),
   // ---------------------------------------------------------- hover
   {
     id: 'hover-lift',
@@ -622,7 +722,7 @@ export function animationFromPreset(preset: MotionPreset, params = defaultParams
     trigger: preset.trigger,
     once: true,
     timing: {
-      duration: preset.duration,
+      duration: preset.duration_?.(params) ?? preset.duration,
       delay: 0,
       speed: 1,
       repeat: preset.repeat ?? 0,
@@ -633,6 +733,7 @@ export function animationFromPreset(preset: MotionPreset, params = defaultParams
     split: preset.split ?? 'none',
     stagger: preset.stagger ?? 0,
     scroll: { start: 1, end: 0 },
+    ...(preset.text ? { text: preset.text(params) } : {}),
   }
 }
 
