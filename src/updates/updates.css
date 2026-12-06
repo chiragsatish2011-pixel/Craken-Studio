@@ -1,0 +1,196 @@
+/* Settings → Updates dialog and the "update ready" notice. */
+
+.upd {
+  width: min(560px, 100%);
+}
+.upd h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.upd-installed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.upd-installed > div {
+  display: grid;
+  gap: 2px;
+}
+.upd-label {
+  font-size: 11px;
+  color: var(--text-3);
+}
+.upd-meta {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.upd-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.upd-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 500;
+}
+.upd-status.upd-up-to-date svg {
+  color: var(--ok);
+}
+.upd-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--text);
+  font-size: 12.5px;
+}
+.upd-release {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line-2));
+  border-radius: var(--radius-l);
+  background: color-mix(in srgb, var(--accent) 7%, var(--ink-1));
+}
+.upd-release-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.upd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger-text);
+}
+.upd-notes {
+  display: grid;
+  gap: 8px;
+}
+.upd-notes h4 {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.upd-notes ul,
+.upd-blocked ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.upd-blocked {
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--ink-2);
+  font-size: 12.5px;
+}
+.upd-section {
+  display: grid;
+  gap: 8px;
+}
+.upd-list,
+.upd-log {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+.upd-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.upd-list li:last-child {
+  border-bottom: 0;
+}
+.upd-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.upd-log {
+  max-height: 180px;
+  overflow: auto;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+}
+
+/* The notice: small, bottom-left, out of the way of the canvas tools. */
+.upd-toast {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 45;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 12px 10px 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-l);
+  background: var(--ink-1);
+  box-shadow: var(--shadow-pop);
+  animation: upd-rise 220ms var(--ease-out, ease-out);
+}
+.upd-toast-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.upd-toast-text {
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.upd-toast-text strong {
+  color: var(--text);
+  font-size: 13px;
+}
+.upd-toast-blocked {
+  color: var(--text);
+}
+.upd-toast-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.home-nav .upd-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@keyframes upd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .upd-toast {
+    animation: none;
+  }
+}

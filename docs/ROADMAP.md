@@ -68,8 +68,13 @@ Status key: **Shipped** means verified in a real browser and survives export. **
 | --- | --- | --- |
 | Static export (ZIP), publish to Vercel, Netlify, GitHub Pages | Shipped | Tokens never written into exports |
 | Pre-publish audit (links, alt text, contrast, overflow, sizes) | Planned | Blocking vs advisory issues kept separate |
-| Documented project format + schema migrations | Partial | `version` field and `migrate()` exist; spec not written |
+| Documented project format + schema migrations | Partial | `version` field and `migrate()` exist; spec not written. Backup before migrating and newer-format refusal are shipped |
 | Extension host: manifest, permissions, sandboxed iframe on its own origin | Planned | Plugins act only through the command/ops API |
+| Web app updates: release feed, Settings → Updates, safe reload, version history | Shipped | See docs/UPDATES.md. Never reloads during a save, a publish or source work |
+| Staged rollout, withdrawn releases, fork app identity, channels | Partial | Rules built and tested; only the Stable channel is published |
+| Desktop updater (electron-updater or Tauri updater) | Planned | Waits on the desktop shell proof of concept; never a custom installer |
+| Signed extension and Creative Library catalogue (evaluate TUF) | Planned | Needs the extension host first |
+| Installer release pipeline: code signing, notarization, clean-VM tests, SBOM | Planned | Comes with the desktop shell |
 
 ## 6. Existing projects: visual editing of real source code
 

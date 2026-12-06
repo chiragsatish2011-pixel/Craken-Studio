@@ -1,4 +1,5 @@
-import { Code2, Copy, Eye, FileJson, FolderOpen, MoreHorizontal, Plus, Trash2, X } from 'lucide-react'
+import { Code2, Copy, Eye, FileJson, FolderOpen, MoreHorizontal, Plus, RefreshCw, Trash2, X } from 'lucide-react'
+import { useUpdates } from '../updates/store'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createProject } from '../model/factory'
 import { projectFromTemplate, TEMPLATES, type Template } from '../model/blocks'
@@ -9,6 +10,16 @@ import { toast } from '../editor/toast'
 import type { Project } from '../model/types'
 import { Logo } from './Logo'
 import './home.css'
+
+/** Opens Settings → Updates; a dot shows when an update is ready. */
+function UpdatesButton() {
+  const ready = useUpdates((s) => s.snapshot.state === 'staged' && !!s.snapshot.decision?.offer)
+  return (
+    <button className="btn btn-ghost" onClick={() => useUpdates.getState().set({ dialogOpen: true })} aria-label={ready ? 'Updates, an update is ready' : 'Updates'}>
+      <RefreshCw size={14} /> Updates {ready && <span className="upd-dot" aria-hidden="true" />}
+    </button>
+  )
+}
 
 export function Home({ open }: { open: (id: string) => void }) {
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null)
@@ -39,6 +50,7 @@ export function Home({ open }: { open: (id: string) => void }) {
           <a href="#/source" className="btn btn-ghost">
             <FolderOpen size={14} /> Open existing website
           </a>
+          <UpdatesButton />
           <label className="btn btn-ghost">
             <FileJson size={14} /> Open backup
             <input

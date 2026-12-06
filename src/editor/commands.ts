@@ -1,3 +1,4 @@
+import { useUpdates } from '../updates/store'
 import { openPreview } from '../export/preview'
 import { useTheme } from '../lib/theme'
 import { useWorkspace } from '../lib/workspace'
@@ -97,6 +98,7 @@ export function staticCommands(): Command[] {
     },
     { id: 'arrange.hide', label: 'Show / hide', group: 'Arrange', when: () => editable().length > 0, run: () => editable().forEach(toggleHidden) },
 
+    { id: 'workspace.updates', label: 'Check for updates…', group: 'Workspace', run: () => useUpdates.getState().set({ dialogOpen: true }) },
     { id: 'view.fit', label: 'Zoom to fit', group: 'View', keys: 'Shift+1', run: () => window.dispatchEvent(new Event('craken:fit')) },
     { id: 'view.selection', label: 'Zoom to selection', group: 'View', keys: 'Shift+2', when: hasSel, run: () => window.dispatchEvent(new Event('craken:zoom-selection')) },
     { id: 'view.100', label: 'Zoom to 100%', group: 'View', keys: 'Ctrl+0', run: () => ui().set({ zoom: 1 }) },

@@ -2,6 +2,7 @@ import { ArrowLeft, Check, FileCode2, History, Monitor, MousePointer2, RefreshCw
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ColorField, NumberField, Row, Section, Segmented, Select } from '../editor/controls/controls'
 import { toast } from '../editor/toast'
+import { addBlocker } from '../updates/store'
 import { EngineRequestError, type EngineClient } from './engineClient'
 import type { BridgeFromPreview, BridgeToPreview, EditOp, ElementInfo, HistoryEntry, ScanReport } from './protocol'
 
@@ -90,6 +91,12 @@ export function SourceEditor({ client, report, previewUrl, onExit }: { client: E
   }, [previewOrigin, post, editMode, loadInfo])
 
   useEffect(() => post({ ck: 'mode', edit: editMode }), [editMode, post])
+
+  // An update reload waits for source writes, and keeps reviewed-but-unapplied changes from being lost.
+  useEffect(() => {
+    if (busy) return addBlocker('source-write', () => 'Writing a change to your source files')
+    if (pending.length) return addBlocker('source-review', () => `${pending.length} change${pending.length > 1 ? 's' : ''} waiting in Review`)
+  }, [busy, pending.length])
 
   // Engine events: outside edits, preview restarts.
   useEffect(() => {

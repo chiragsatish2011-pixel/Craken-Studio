@@ -1,3 +1,4 @@
+import { compatibility, describeCompatibility } from './compat'
 import { BASE_STYLE, DEFAULT_SCENE } from './factory'
 import { DOC_VERSION, type Project } from './types'
 
@@ -10,6 +11,9 @@ export function migrate(input: Project): Project {
   if (!p || typeof p !== 'object' || !Array.isArray(p.pages) || typeof p.nodes !== 'object') {
     throw new Error('This file is not a Craken project.')
   }
+  // Never migrate "down": a newer format may hold data this version would silently drop.
+  const compat = compatibility(p)
+  if (compat.status === 'newer') throw new Error(describeCompatibility(compat))
   p.assets ??= {}
   p.presets ??= []
   const defaults: Project['settings'] = { siteName: p.name, lang: 'en', favicon: null, customDomain: '', fonts: ['Inter'], background: '#ffffff' }

@@ -8,7 +8,9 @@ import type { Project } from '../model/types'
 
 const DB = 'craken-studio'
 const STORE = 'projects'
-const VERSION = 1
+/** Copies of projects taken before a format migration. Never written by edits. */
+const BACKUPS = 'backups'
+const VERSION = 2
 
 let dbp: Promise<IDBDatabase> | null = null
 
@@ -22,19 +24,32 @@ function open(): Promise<IDBDatabase> {
         const s = db.createObjectStore(STORE, { keyPath: 'id' })
         s.createIndex('updatedAt', 'updatedAt')
       }
+      if (!db.objectStoreNames.contains(BACKUPS)) {
+        const b = db.createObjectStore(BACKUPS, { keyPath: 'key' })
+        b.createIndex('projectId', 'projectId')
+      }
     }
-    req.onsuccess = () => resolve(req.result)
+    // An older Craken tab still holds the database open; it closes itself via onversionchange below.
+    req.onblocked = () => console.warn('[craken] storage upgrade is waiting for another Craken tab to close')
+    req.onsuccess = () => {
+      const db = req.result
+      db.onversionchange = () => {
+        db.close()
+        dbp = null
+      }
+      resolve(db)
+    }
     req.onerror = () => reject(req.error)
   })
   return dbp
 }
 
-function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>, store = STORE): Promise<T> {
   return open().then(
     (db) =>
       new Promise<T>((resolve, reject) => {
-        const t = db.transaction(STORE, mode)
-        const r = fn(t.objectStore(STORE))
+        const t = db.transaction(store, mode)
+        const r = fn(t.objectStore(store))
         r.onsuccess = () => resolve(r.result)
         r.onerror = () => reject(r.error)
       }),
@@ -59,6 +74,32 @@ export async function listProjects(): Promise<ProjectSummary[]> {
 export const loadProject = (id: string) => tx<Project | undefined>('readonly', (s) => s.get(id))
 export const saveProject = (p: Project) => tx('readwrite', (s) => s.put(p))
 export const deleteProject = (id: string) => tx('readwrite', (s) => s.delete(id))
+
+export interface ProjectBackup {
+  key: string
+  projectId: string
+  name: string
+  version: number | null
+  reason: string
+  takenAt: number
+  doc: Project
+}
+
+/** Keep an untouched copy of a project, e.g. before upgrading its format. */
+export async function saveBackup(doc: Project, reason: string, takenAt = Date.now()): Promise<ProjectBackup> {
+  const version = typeof doc.version === 'number' ? doc.version : null
+  const b: ProjectBackup = { key: `${doc.id}@${version ?? 'x'}@${takenAt}`, projectId: doc.id, name: doc.name, version, reason, takenAt, doc }
+  await tx('readwrite', (s) => s.put(b), BACKUPS)
+  return b
+}
+
+export async function listBackups(): Promise<Omit<ProjectBackup, 'doc'>[]> {
+  const all = await tx<ProjectBackup[]>('readonly', (s) => s.getAll(), BACKUPS)
+  return all.map(({ doc: _doc, ...meta }) => meta).sort((a, b) => b.takenAt - a.takenAt)
+}
+
+export const loadBackup = (key: string) => tx<ProjectBackup | undefined>('readonly', (s) => s.get(key), BACKUPS)
+export const deleteBackup = (key: string) => tx('readwrite', (s) => s.delete(key), BACKUPS)
 
 /** Ask the browser not to evict local projects under storage pressure. */
 export async function requestPersistence() {

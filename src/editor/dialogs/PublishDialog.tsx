@@ -7,6 +7,7 @@ import { PROVIDERS, publish, type Provider, type PublishResult } from '../../pub
 import { flushSave, useProject } from '../../store/project'
 import { saveProject } from '../../store/idb'
 import { useUI } from '../../store/ui'
+import { addBlocker } from '../../updates/store'
 import { toast } from '../toast'
 import './dialogs.css'
 
@@ -36,6 +37,9 @@ export function PublishDialog() {
     setError(null)
     setLog([])
   }, [tab])
+
+  // An update reload never interrupts a publish.
+  useEffect(() => (busy ? addBlocker('publish', () => 'Publishing your site') : undefined), [busy])
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
