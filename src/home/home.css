@@ -76,36 +76,87 @@
 .tpl-thumb {
   position: relative;
   display: block;
-  aspect-ratio: 16 / 10;
   margin-bottom: 8px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
   background: var(--ink-1);
-  container-type: inline-size;
-  transition: border-color 160ms, translate 240ms var(--ease-out);
+  transition: border-color 160ms, translate 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
 }
-/* render the real 1440px page and scale it to the card width */
-.tpl-thumb iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1440px;
-  height: 900px;
-  border: 0;
-  transform-origin: 0 0;
-  scale: calc(100cqw / 1440px);
-  pointer-events: none;
-}
-@supports not (scale: calc(1cqw / 1px)) {
-  .tpl-thumb iframe {
-    scale: 0.22;
-  }
+.tpl-thumb .live-preview {
+  aspect-ratio: 16 / 10 !important;
 }
 .tpl:hover .tpl-thumb,
-.tpl:focus-visible .tpl-thumb {
+.tpl:focus-within .tpl-thumb {
   border-color: var(--line-2);
   translate: 0 -2px;
+  box-shadow: var(--shadow-pop);
+}
+/* actions sit on a soft scrim at the bottom, shown on hover or keyboard focus */
+.tpl-actions {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  gap: 8px;
+  padding: 28px 12px 12px;
+  background: linear-gradient(transparent, rgb(0 0 0/.55));
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 180ms, translate 220ms var(--ease-out);
+}
+.tpl:hover .tpl-actions,
+.tpl:focus-within .tpl-actions {
+  opacity: 1;
+  translate: 0 0;
+}
+.tpl-peek {
+  background: rgb(255 255 255/.14);
+  color: #fff;
+  border-color: rgb(255 255 255/.22);
+  backdrop-filter: blur(8px);
+}
+@media (hover: none) {
+  .tpl-actions {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.tpl-dialog {
+  width: min(1200px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-l);
+  background: var(--ink-1);
+  color: var(--text-1);
+  box-shadow: var(--shadow-pop);
+}
+.tpl-dialog::backdrop {
+  background: rgb(0 0 0/.6);
+  backdrop-filter: blur(3px);
+}
+.tpl-dialog-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.tpl-dialog-top > div {
+  flex: 1;
+}
+.tpl-dialog-top h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.tpl-dialog-top p {
+  margin: 2px 0 0;
+  color: var(--text-3);
+}
+.tpl-dialog-body .live-preview {
+  max-height: calc(100vh - 140px);
 }
 .tpl-name {
   font-weight: 500;

@@ -236,6 +236,20 @@ export function projectFromTemplate(tpl: Template): Project {
   return p
 }
 
+/** A throwaway one-section project, used only to preview a block before inserting it. */
+export function blockPreviewProject(blockId: string, t: Theme, fonts: string[] = []): { project: Project; height: number } {
+  const p = createProject('Preview')
+  p.settings.background = t.bg
+  p.settings.fonts = [...new Set([t.display, t.body, ...fonts])]
+  const root = p.nodes[p.pages[0].rootId]
+  root.style.fill = t.bg
+  for (const c of root.children) delete p.nodes[c]
+  root.children = []
+  const sub = BLOCKS.find((b) => b.id === blockId)!.make(t)
+  insertBlock(p, root.id, sub)
+  return { project: p, height: sub.nodes[0].style.h || 600 }
+}
+
 export function currentTheme(p: Project): Theme {
   const bg = p.settings.background.toLowerCase()
   return Object.values(THEMES).find((t) => t.bg === bg) ?? (isDark(bg) ? THEMES.ink : THEMES.paper)

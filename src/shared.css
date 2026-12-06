@@ -110,3 +110,22 @@
     animation: none;
   }
 }
+
+/* A real page rendered at design width and scaled to its box (see LivePreview). */
+.live-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: var(--ink-1);
+  container-type: inline-size;
+  isolation: isolate;
+}
+.live-preview iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  scale: calc(100cqw / 1440px);
+}

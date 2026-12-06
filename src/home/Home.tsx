@@ -1,9 +1,9 @@
-import { Code2, Copy, FileJson, MoreHorizontal, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { Code2, Copy, Eye, FileJson, MoreHorizontal, Plus, Trash2, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createProject } from '../model/factory'
-import { projectFromTemplate, TEMPLATES } from '../model/blocks'
+import { projectFromTemplate, TEMPLATES, type Template } from '../model/blocks'
 import { migrate } from '../model/migrate'
-import { renderPageHTML } from '../export/exportSite'
+import { LivePreview } from '../editor/LivePreview'
 import { deleteProject, listProjects, loadProject, saveProject, type ProjectSummary } from '../store/idb'
 import { toast } from '../editor/toast'
 import type { Project } from '../model/types'
@@ -22,6 +22,7 @@ export function Home({ open }: { open: (id: string) => void }) {
     open(p.id)
   }
 
+  const [previewing, setPreviewing] = useState<string | null>(null)
   const templateDocs = useMemo(() => TEMPLATES.map((t) => ({ t, doc: projectFromTemplate(t) })), [])
 
   return (
@@ -74,13 +75,16 @@ export function Home({ open }: { open: (id: string) => void }) {
         <h2 id="tpl-h">Start from a template</h2>
         <div className="tpl-grid">
           {templateDocs.map(({ t, doc }) => (
-            <button key={t.id} className="tpl" onClick={() => create(projectFromTemplate(t))}>
-              <TemplateThumb doc={doc} />
-              <span className="tpl-name">{t.name}</span>
-              <span className="tpl-desc">{t.description}</span>
-            </button>
+            <TemplateCard key={t.id} t={t} doc={doc} use={() => create(projectFromTemplate(t))} preview={() => setPreviewing(t.id)} />
           ))}
         </div>
+        {previewing && (
+          <TemplatePreview
+            entry={templateDocs.find((x) => x.t.id === previewing)!}
+            close={() => setPreviewing(null)}
+            use={(t) => create(projectFromTemplate(t))}
+          />
+        )}
       </section>
 
       <section className="home-section" aria-labelledby="rec-h">
@@ -155,13 +159,55 @@ function ProjectRow({ p, open, refresh }: { p: ProjectSummary; open: (id: string
   )
 }
 
-/** A faithful thumbnail: the template's real exported HTML, rendered sandboxed and scaled. */
-function TemplateThumb({ doc }: { doc: Project }) {
-  const html = useMemo(() => renderPageHTML(doc, doc.pages[0], { prefix: '', hasMotion: false, hasScene: false }), [doc])
+/** A template as it really renders. On hover its motion plays and it scrolls through the whole page. */
+function TemplateCard({ t, doc, use, preview }: { t: Template; doc: Project; use: () => void; preview: () => void }) {
+  const [hot, setHot] = useState(false)
   return (
-    <span className="tpl-thumb" aria-hidden="true">
-      <iframe title="" srcDoc={html} sandbox="" loading="lazy" tabIndex={-1} />
-    </span>
+    <div className="tpl" onPointerEnter={() => setHot(true)} onPointerLeave={() => setHot(false)} onFocus={() => setHot(true)} onBlur={() => setHot(false)}>
+      <span className="tpl-thumb">
+        <LivePreview project={doc} page={doc.pages[0]} height={900} playing={hot} autoScroll />
+        <span className="tpl-actions">
+          <button className="btn btn-primary" onClick={use}>
+            <Plus size={14} /> Use template
+          </button>
+          <button className="btn tpl-peek" onClick={preview}>
+            <Eye size={14} /> Preview
+          </button>
+        </span>
+      </span>
+      <span className="tpl-name">{t.name}</span>
+      <span className="tpl-desc">{t.description}</span>
+    </div>
+  )
+}
+
+/** Full-size, scrollable, animated preview, so people can judge a template before committing to it. */
+function TemplatePreview({ entry, close, use }: { entry: { t: Template; doc: Project }; close: () => void; use: (t: Template) => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  // No close() on cleanup: closing fires `close`, which would unmount us straight away
+  // (React's dev double-mount runs cleanup immediately). Unmounting removes the dialog anyway.
+  useEffect(() => {
+    if (ref.current && !ref.current.open) ref.current.showModal()
+  }, [])
+  const { t, doc } = entry
+  return (
+    <dialog ref={ref} className="tpl-dialog" aria-labelledby="tpl-dlg-h" onClose={close} onClick={(e) => e.target === e.currentTarget && close()}>
+      <header className="tpl-dialog-top">
+        <div>
+          <h2 id="tpl-dlg-h">{t.name}</h2>
+          <p>{t.description}</p>
+        </div>
+        <button className="btn btn-primary" onClick={() => use(t)}>
+          <Plus size={14} /> Use template
+        </button>
+        <button className="icon-btn" aria-label="Close preview" onClick={close}>
+          <X size={16} />
+        </button>
+      </header>
+      <div className="tpl-dialog-body">
+        <LivePreview project={doc} page={doc.pages[0]} height={900} playing interactive />
+      </div>
+    </dialog>
   )
 }
 

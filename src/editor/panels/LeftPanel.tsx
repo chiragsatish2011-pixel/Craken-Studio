@@ -24,15 +24,16 @@ import {
   Rows3,
   Shapes,
 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { fmtBytes, importFiles, pickFiles } from '../../lib/assets'
-import { BLOCKS, currentTheme, insertBlock } from '../../model/blocks'
+import { blockPreviewProject, BLOCKS, currentTheme, insertBlock, type Theme } from '../../model/blocks'
 import { resolveStyle } from '../../model/factory'
 import type { CrakenNode, NodeType } from '../../model/types'
 import { addNode, addPage, addSection, deletePage, moveTo, rename, setLocked, toggleHidden } from '../../store/ops'
 import { useProject } from '../../store/project'
 import { useUI, type LeftTab } from '../../store/ui'
 import { toast } from '../toast'
+import { LivePreview } from '../LivePreview'
 import { referencedAssets } from '../../export/exportSite'
 import './panels.css'
 
@@ -308,16 +309,36 @@ function InsertPanel() {
       <h3 className="lp-h">
         <LayoutTemplate size={13} /> Sections
       </h3>
-      <p className="hint">Styled to match this site. Everything stays editable.</p>
+      <p className="hint">Styled to match this site. Hover to see the motion; everything stays editable.</p>
       <div className="ins-blocks">
         {BLOCKS.map((b) => (
-          <button key={b.id} className="ins-block" onClick={() => addBlock(b.id)}>
-            <b>{b.name}</b>
-            <span>{b.description}</span>
-          </button>
+          <BlockCard key={b.id} id={b.id} name={b.name} description={b.description} theme={theme} fonts={doc.settings.fonts} onAdd={() => addBlock(b.id)} />
         ))}
       </div>
     </div>
+  )
+}
+
+/** A section block shown as it will look on this site, with its motion playing on hover. */
+function BlockCard({ id, name, description, theme, fonts, onAdd }: { id: string; name: string; description: string; theme: Theme; fonts: string[]; onAdd: () => void }) {
+  const [hot, setHot] = useState(false)
+  const preview = useMemo(() => blockPreviewProject(id, theme, fonts), [id, theme, fonts])
+  return (
+    <button
+      className="ins-block"
+      onClick={onAdd}
+      onPointerEnter={() => setHot(true)}
+      onPointerLeave={() => setHot(false)}
+      onFocus={() => setHot(true)}
+      onBlur={() => setHot(false)}
+      aria-label={`Add ${name} section: ${description}`}
+    >
+      <LivePreview project={preview.project} page={preview.project.pages[0]} height={preview.height} playing={hot} />
+      <span className="ins-block-text">
+        <b>{name}</b>
+        <span>{description}</span>
+      </span>
+    </button>
   )
 }
 
