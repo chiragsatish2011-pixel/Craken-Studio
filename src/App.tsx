@@ -2,6 +2,7 @@ import { Component, useEffect, useState, type ReactNode } from 'react'
 import { Editor } from './editor/Editor'
 import { Toaster, toast } from './editor/toast'
 import { Home } from './home/Home'
+import { SourceWorkspace } from './source/SourceWorkspace'
 import { loadProject, requestPersistence } from './store/idb'
 import { flushSave, useProject } from './store/project'
 import { useUI } from './store/ui'
@@ -15,7 +16,10 @@ function useRoute() {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   const m = hash.match(/^#\/p\/([\w-]+)/)
-  return m ? { name: 'editor' as const, id: m[1] } : { name: 'home' as const }
+  if (m) return { name: 'editor' as const, id: m[1] }
+  // #/source: existing project mode, editing a real folder through the local engine
+  if (/^#\/source\b/.test(hash)) return { name: 'source' as const }
+  return { name: 'home' as const }
 }
 
 export default function App() {
@@ -54,6 +58,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       {route.name === 'home' && <Home open={(id) => (location.hash = `#/p/${id}`)} />}
+      {route.name === 'source' && <SourceWorkspace onHome={() => (location.hash = '#/')} />}
       {route.name === 'editor' && missing && (
         <div className="center-msg">
           <p>That project isn't saved in this browser.</p>

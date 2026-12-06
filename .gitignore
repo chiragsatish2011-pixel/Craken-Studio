@@ -26,3 +26,7 @@ dist-ssr
 # Craken
 .claude/settings.local.json
 coverage
+
+# Craken engine metadata and local test sandboxes
+.craken
+tests/.sandbox

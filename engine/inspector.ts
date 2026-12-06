@@ -9,7 +9,8 @@
  */
 export function inspectorScript(editorOrigins: string[]): string {
   // The origins go in as one JSON string literal, so no origin text can break out of it.
-  const body = String(bridge).replace(`'__ORIGINS__'`, () => JSON.stringify(JSON.stringify(editorOrigins)))
+  const body = String(bridge).replace(/(['"])__ORIGINS__\1/, () => JSON.stringify(JSON.stringify(editorOrigins)))
+  if (body.includes('__ORIGINS__')) throw new Error('inspector origins placeholder not replaced')
   return `<script data-craken-inspector>(${body})()</script>`
 }
 
@@ -125,14 +126,29 @@ function bridge() {
   addEventListener('scroll', redraw, true)
   addEventListener('resize', redraw)
   // After a hot update the element is a new node; follow it by its source location.
-  new MutationObserver(() => {
-    redraw()
-    if (selected && !find(selected)) send({ ck: 'lost', loc: selected })
+  // Our own overlays mutate too (badge text, box styles): ignore those records, or
+  // every redraw would schedule another one and freeze the page. Redraws are batched per frame.
+  const isOverlay = (n: Node) => {
+    const el = n instanceof Element ? n : n.parentElement
+    return !!(el && el.closest('[data-craken-overlay]'))
+  }
+  let queued = false
+  new MutationObserver((records) => {
+    if (records.every((r) => isOverlay(r.target))) return
+    if (queued) return
+    queued = true
+    requestAnimationFrame(() => {
+      queued = false
+      redraw()
+      if (selected && !find(selected)) send({ ck: 'lost', loc: selected })
+    })
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true })
   // The parent origin isn't known until it speaks; announce to every allowed editor origin.
   for (const o of ORIGINS) {
     try {
       window.parent.postMessage({ ck: 'ready', path: location.pathname }, o)
-    } catch {}
+    } catch {
+      /* the parent is not on this origin */
+    }
   }
 }

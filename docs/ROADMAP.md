@@ -71,6 +71,28 @@ Status key: **Shipped** means verified in a real browser and survives export. **
 | Documented project format + schema migrations | Partial | `version` field and `migrate()` exist; spec not written |
 | Extension host: manifest, permissions, sandboxed iframe on its own origin | Planned | Plugins act only through the command/ops API |
 
+## 6. Existing projects: visual editing of real source code
+
+Open a project folder you already have, run it locally, click an element, and edit it. Craken writes the smallest possible change back to the original file, and your code stays the source of truth. See "Local Source Engine" in ARCHITECTURE.md.
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Local engine: scan and compatibility report (full / partial / kept as is) | Shipped | `npm run engine -- <folder>`; this computer only, token-guarded |
+| Run the project's own Vite dev server after consent; plain-HTML preview | Shipped | Nothing is installed for you; missing dependencies are reported |
+| Click an element to find its file and line | Shipped | `data-ck-loc` is added in memory only, never written to disk |
+| Edit text and common styles as minimal patches to JSX/TSX and HTML | Shipped | Tailwind classes where the element uses them, inline style otherwise |
+| Live apply or Review changes (diffs), undo, history | Shipped | History lives in `.craken/` inside the project and is git-ignored |
+| Outside-edit detection, hash conflicts, atomic writes | Shipped | A conflict offers "Keep their version" or "Apply mine on top" |
+| Edit CSS rules and CSS Modules (not only inline styles and Tailwind) | Planned | |
+| Next.js adapter (App and Pages router) | Partial | Scanned and reported; preview not wired |
+| Vue, Svelte, Astro adapters | Planned | Reported as "kept as is" today |
+| Move, duplicate, delete and insert elements | Planned | |
+| Git: branch, diff and commit from Craken | Planned | |
+| Open from a ZIP or Git URL | Planned | Folder only today |
+| Desktop shell (Electron or Tauri) with a folder picker | Planned | The engine is built to be embedded unchanged |
+| Add Craken motion and 3D to imported projects | Planned | Will use the Craken MIT runtime, not GSAP |
+| Import from a URL (visual reference only) | Planned | Will never claim to recover a site's source |
+
 ## The component contract (design target)
 
 Every native or third-party component declares:

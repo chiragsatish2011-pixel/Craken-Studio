@@ -91,6 +91,38 @@ At build time, a Vite plugin (`virtual:craken-export-assets`) compiles the runti
 
 `preview.ts` opens the exported site from blob URLs and rewrites relative imports so three.js resolves.
 
+## Local Source Engine (`engine/`, `src/source`)
+
+Craken can open a project that already exists, show it running, and edit it visually. The user's files stay the source of truth: every edit becomes the smallest possible patch to the original file.
+
+A browser cannot read a folder or run a dev server, so a small Node process does that work: `npm run engine -- <folder>`. It runs straight from TypeScript through Node's type stripping, so the engine has no build step. It prints a link that opens the editor at `#/source`.
+
+### Pipeline
+
+1. **Scan** (`scan.ts`). Detects the framework, package manager and styling. It parses every JSX/TSX file once with `rolldown/parseAst` to find components, where they are used, and routes. It produces the compatibility report: full (Vite + React, plain HTML), partial (Next.js, other React setups), or kept as is.
+2. **Preview** (`runner.ts`, `static.ts`). The preview runs only after the user consents, because it executes the project's code. For Vite projects, a child process loads the project's own Vite with a Craken plugin. Plain HTML is served on its own loopback origin. The child process gets a minimal environment and never the session token.
+3. **Instrument** (`jsx/instrument.ts`, `html.ts`). At serve time only, host elements get `data-ck-loc="file:line:col"` and the page gets the inspector bridge (`inspector.ts`). Nothing is written to disk.
+4. **Select**. The bridge draws its own outlines inside the page and talks to the editor through `postMessage`, only with the editor origins the engine was started with. After a hot reload it finds the element again by its source location. It ignores changes to its own overlays and batches redraws once per animation frame. Without that, each redraw would trigger another and the page would freeze.
+5. **Patch** (`jsx/patch.ts`, `tailwind.ts`, `html.ts`). JSX edits use `magic-string`; HTML edits use `parse5` source locations. Text keeps its surrounding whitespace. Styles become Tailwind utilities when the element already uses Tailwind, one per conflict group, with arbitrary values when there is no matching token. Otherwise they become inline styles. Every result is re-parsed before it is written.
+6. **Write** (`engine.ts`). Each edit carries the file hash the editor last saw. A mismatch returns a 409 conflict, never a silent overwrite. Writes are atomic (temp file, then rename) and run one at a time. Each revision is kept so it can be undone, and undo refuses if the file has changed since.
+
+### Security
+
+- The engine binds to `127.0.0.1` and checks the `Host` header (against DNS rebinding).
+- Only the configured editor origins are allowed.
+- Every request needs a random bearer token, compared in constant time.
+- Request bodies are capped at 256 KB.
+- Every path is resolved inside the project root: no traversal, no symlink escapes, no `node_modules`.
+- The editor removes the token from the address bar as soon as it reads it.
+
+### Desktop later
+
+The engine is a plain library (`startEngineServer`) with a CLI wrapper. A desktop shell (Electron or Tauri) can embed it unchanged and replace the pasted link with a folder picker.
+
+### Motion in imported projects
+
+Motion in imported projects will use the Craken MIT runtime. GSAP's licence does not allow use inside no-code tools, so Craken does not bundle it (see "Why not GSAP").
+
 ## Provenance policy
 
 Every preset records where it came from (`provenance`: source, author, licence, URL). Built-in presets are Craken originals under MIT. The project does not bundle React Bits (Commons Clause) or GSAP, and does not scrape the LottieFiles marketplace or other catalogues. Reference sites inform taste, never code or assets.
@@ -106,3 +138,10 @@ The tests cover:
 - Conditional three.js output, relative sub-page paths and custom-domain files.
 - Runtime split, seek, reduced motion and cleanup.
 - Migration.
+- Source engine (`source-engine.test.ts`):
+  - JSX and HTML instrumentation and patching.
+  - Tailwind conflict groups.
+  - Project scan and path safety.
+  - Server auth, origin and host checks.
+  - Edit, undo and conflicts.
+- The inspector bridge, run in jsdom (`inspector-bridge.test.ts`).

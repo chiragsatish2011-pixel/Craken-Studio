@@ -127,7 +127,7 @@ export function patchHtml(html: string, line: number, column: number, op: EditOp
   const decls = parseStyle(style?.value ?? '').filter(([k]) => k !== op.prop)
   if (op.value !== null) decls.push([op.prop, op.value])
   const value = decls.map(([k, v]) => `${k}: ${v}`).join('; ')
-  const attrLoc = start.attrs?.style
+  const attrLoc = loc.attrs?.style
   if (attrLoc) {
     if (value) s.overwrite(attrLoc.startOffset, attrLoc.endOffset, `style="${escapeAttr(value)}"`)
     else s.remove(attrLoc.startOffset - (html[attrLoc.startOffset - 1] === ' ' ? 1 : 0), attrLoc.endOffset)

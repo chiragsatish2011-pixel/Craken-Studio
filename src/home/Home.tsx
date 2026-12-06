@@ -1,4 +1,4 @@
-import { Code2, Copy, Eye, FileJson, MoreHorizontal, Plus, Trash2, X } from 'lucide-react'
+import { Code2, Copy, Eye, FileJson, FolderOpen, MoreHorizontal, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createProject } from '../model/factory'
 import { projectFromTemplate, TEMPLATES, type Template } from '../model/blocks'
@@ -35,6 +35,9 @@ export function Home({ open }: { open: (id: string) => void }) {
         <nav className="home-nav">
           <a href="https://github.com/chiragsatish2011-pixel/Craken-Studio" target="_blank" rel="noreferrer noopener" className="btn btn-ghost">
             <Code2 size={14} /> Source
+          </a>
+          <a href="#/source" className="btn btn-ghost">
+            <FolderOpen size={14} /> Open existing website
           </a>
           <label className="btn btn-ghost">
             <FileJson size={14} /> Open backup
