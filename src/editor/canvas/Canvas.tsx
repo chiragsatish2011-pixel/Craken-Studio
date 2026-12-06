@@ -144,6 +144,17 @@ export function Canvas() {
     return pickable[0]
   }
 
+  // right-click: select what's under the pointer (keeping a multi-selection that contains it), then open the menu
+  const onContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault()
+    const st = useUI.getState()
+    if (st.editingText) return
+    const id = nodeAt(e.target, e.metaKey || e.ctrlKey)
+    if (!id) st.select([])
+    else if (!st.selection.includes(id)) st.select([id])
+    st.set({ contextMenu: { x: e.clientX, y: e.clientY } })
+  }
+
   // ---------------------------------------------------------------- pointer interactions
   const onPointerDown = (e: React.PointerEvent) => {
     if (useUI.getState().editingText) return
@@ -601,6 +612,7 @@ export function Canvas() {
       onPointerMove={onMove}
       onPointerLeave={() => useUI.getState().set({ hovered: null })}
       onDoubleClick={onDoubleClick}
+      onContextMenu={onContextMenu}
       role="application"
       aria-label="Design canvas"
     >

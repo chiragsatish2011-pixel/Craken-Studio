@@ -1,32 +1,74 @@
 /* Craken Studio — editor design tokens.
-   Operate-mode UI: neutral ink surfaces, one selection colour, one motion colour. */
+   Two themes, one system: neutral ink surfaces that recede, one violet accent for
+   selection and intent, amber reserved for motion. Components only read tokens. */
+:root,
+:root[data-theme='dark'] {
+  --ink-0: #09090b; /* canvas void */
+  --ink-1: #111113; /* panels */
+  --ink-2: #18181b; /* inputs, raised */
+  --ink-3: #202024; /* hover */
+  --ink-4: #2a2a2f; /* active, pressed */
+  --line: rgb(255 255 255 / 0.065);
+  --line-2: rgb(255 255 255 / 0.11);
+  --text: #f4f4f5;
+  --text-2: #a1a1aa;
+  --text-3: #71717a;
+  --accent: #7c5cff;
+  --accent-hi: #9479ff;
+  --accent-text: #ffffff;
+  --sel: var(--accent); /* selection, focus */
+  --sel-soft: rgb(124 92 255 / 0.18);
+  --motion: #f5b544; /* keyframes, playhead, animated layers */
+  --motion-soft: rgb(245 181 68 / 0.15);
+  --danger: #f2685a;
+  --danger-text: #ffd9d4;
+  --ok: #4fd18b;
+  /* depth: a 1px top highlight makes raised surfaces read as physical */
+  --edge-hi: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 4px 10px -4px rgb(0 0 0 / 0.5);
+  --canvas-dot: rgb(255 255 255 / 0.05);
+  --artboard-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 30px 80px rgb(0 0 0 / 0.5);
+  --dock-bg: rgb(24 24 27 / 0.82);
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --ink-0: #e9e9ec;
+  --ink-1: #ffffff;
+  --ink-2: #f4f4f6;
+  --ink-3: #ececef;
+  --ink-4: #e2e2e7;
+  --line: rgb(0 0 0 / 0.07);
+  --line-2: rgb(0 0 0 / 0.12);
+  --text: #17171a;
+  --text-2: #52525b;
+  --text-3: #8a8a93;
+  --accent: #6d4aff;
+  --accent-hi: #5a35f5;
+  --accent-text: #ffffff;
+  --sel-soft: rgb(109 74 255 / 0.13);
+  --motion: #d98a0b;
+  --motion-soft: rgb(217 138 11 / 0.14);
+  --danger: #d83b2b;
+  --danger-text: #a32014;
+  --ok: #1f9d5a;
+  --edge-hi: inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --shadow-pop: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 32px -8px rgb(20 20 40 / 0.18), 0 4px 10px -4px rgb(20 20 40 / 0.12);
+  --canvas-dot: rgb(0 0 0 / 0.07);
+  --artboard-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 24px 60px -12px rgb(20 20 40 / 0.22);
+  --dock-bg: rgb(255 255 255 / 0.86);
+  color-scheme: light;
+}
 :root {
-  --ink-0: #0b0c0e; /* canvas void */
-  --ink-1: #131417; /* panels */
-  --ink-2: #1a1b1f; /* inputs, raised */
-  --ink-3: #23252a; /* hover */
-  --ink-4: #2d3036; /* active */
-  --line: #26282d;
-  --line-2: #33363c;
-  --text: #ececee;
-  --text-2: #a6a8ae;
-  --text-3: #6e7178;
-  --sel: #3fc4d4; /* selection, focus */
-  --sel-soft: rgba(63, 196, 212, 0.14);
-  --motion: #f2b544; /* keyframes, playhead, animated layers */
-  --motion-soft: rgba(242, 181, 68, 0.14);
-  --danger: #f06b5b;
-  --ok: #5fcf8a;
-  --radius-s: 4px;
-  --radius-m: 6px;
-  --radius-l: 10px;
-  --font-ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius-s: 5px;
+  --radius-m: 7px;
+  --radius-l: 12px;
+  --font-ui: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --topbar-h: 48px;
-  --panel-w: 264px;
-  --inspector-w: 296px;
-  color-scheme: dark;
+  --panel-w: 256px;
+  --inspector-w: 288px;
 }
 
 *,
@@ -44,8 +86,9 @@ body,
 body {
   background: var(--ink-0);
   color: var(--text);
-  font: 400 12px/1.4 var(--font-ui);
-  font-feature-settings: 'tnum' 1, 'cv11' 1;
+  font: 450 12px/1.4 var(--font-ui);
+  letter-spacing: -0.003em;
+  font-feature-settings: 'tnum' 1, 'cv11' 1, 'ss01' 1;
   -webkit-font-smoothing: antialiased;
 }
 button,
@@ -104,12 +147,17 @@ button {
   cursor: default;
 }
 .btn-primary {
-  background: var(--text);
-  color: var(--ink-0);
+  background: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.3);
 }
 .btn-primary:hover {
-  background: #fff;
+  background: var(--accent-hi);
+}
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled) {
+  scale: 0.97;
 }
 .btn-ghost {
   background: transparent;

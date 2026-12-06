@@ -7,6 +7,7 @@ import { flushSave, useProject } from '../store/project'
 import { useUI, type Tool } from '../store/ui'
 import { isTyping } from './canvas/Canvas'
 import { toast } from './toast'
+import { runCommand } from './commands'
 
 const TOOL_KEYS: Record<string, Tool> = { v: 'move', h: 'hand', f: 'frame', t: 'text', r: 'rect', o: 'ellipse', b: 'button', '3': 'scene3d' }
 
@@ -30,6 +31,10 @@ export const SHORTCUTS: [string, string][] = [
   ['K', 'Play / pause timeline'],
   ['Ctrl/Cmd + Enter', 'Preview the site'],
   ['Ctrl/Cmd + S', 'Save now'],
+  ['Ctrl/Cmd + K', 'Command palette: search every action'],
+  ['Right-click', 'Actions for the selection'],
+  ['Ctrl/Cmd + \\', 'Minimize UI'],
+  ['Ctrl/Cmd + Alt + 1 / 2', 'Toggle layers / inspector'],
   ['?', 'Show shortcuts'],
 ]
 
@@ -42,6 +47,21 @@ export function useShortcuts() {
       const mod = e.metaKey || e.ctrlKey
       const k = e.key.toLowerCase()
 
+      if (mod && (k === 'k' || k === '/')) {
+        e.preventDefault()
+        ui.set({ dialog: ui.dialog === 'palette' ? null : 'palette', contextMenu: null })
+        return
+      }
+      if (mod && e.key === '\\') {
+        e.preventDefault()
+        runCommand('ws.minimal')
+        return
+      }
+      if (mod && e.altKey && (e.code === 'Digit1' || e.code === 'Digit2')) {
+        e.preventDefault()
+        runCommand(e.code === 'Digit1' ? 'ws.left' : 'ws.right')
+        return
+      }
       if (mod && k === 'z') {
         e.preventDefault()
         if (e.shiftKey) proj.redo()

@@ -16,7 +16,8 @@ interface UIState {
   leftTab: LeftTab
   rightTab: RightTab
   editingText: string | null
-  dialog: null | 'publish' | 'export' | 'shortcuts'
+  dialog: null | 'publish' | 'export' | 'shortcuts' | 'palette'
+  contextMenu: { x: number; y: number } | null
   // motion
   timelineOpen: boolean
   playhead: number
@@ -41,6 +42,7 @@ export const useUI = create<UIState>()((set) => ({
   rightTab: 'design',
   editingText: null,
   dialog: null,
+  contextMenu: null,
   timelineOpen: false,
   playhead: 0,
   playing: false,

@@ -88,12 +88,12 @@
   border: 1px solid var(--line-2);
   border-radius: var(--radius-m);
   background: var(--ink-2);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  box-shadow: var(--shadow-pop);
   animation: ck-toast 180ms var(--ease-out);
 }
 .toast-error {
   border-color: color-mix(in srgb, var(--danger) 50%, transparent);
-  color: #ffd9d4;
+  color: var(--danger-text);
 }
 .toast-ok {
   border-color: color-mix(in srgb, var(--ok) 40%, transparent);

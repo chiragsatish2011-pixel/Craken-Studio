@@ -4,7 +4,7 @@
   min-width: 0;
   overflow: hidden;
   background-color: var(--ink-0);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
   background-size: 20px 20px;
   touch-action: none;
   user-select: none;
@@ -31,7 +31,7 @@
 }
 .cv-artboard {
   position: relative;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 30px 80px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--artboard-shadow);
   user-select: none;
 }
 

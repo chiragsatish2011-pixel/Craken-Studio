@@ -18,7 +18,7 @@
   border: 1px solid var(--line-2);
   border-radius: var(--radius-l);
   background: var(--ink-1);
-  box-shadow: 0 24px 64px rgb(0 0 0 / 0.5);
+  box-shadow: var(--shadow-pop);
   animation: dlg-rise 200ms var(--ease-out);
 }
 .dlg-sm {
@@ -134,7 +134,7 @@
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
   border-radius: var(--radius-m);
-  color: #ffd9d4;
+  color: var(--danger-text);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
