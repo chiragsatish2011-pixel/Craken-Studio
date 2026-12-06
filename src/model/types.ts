@@ -1,3 +1,4 @@
+import type { Effect } from './effects'
 /**
  * Craken document model — the single source of truth.
  *
@@ -113,6 +114,8 @@ export interface NodeProps {
   loop?: boolean
   muted?: boolean
   ariaLabel?: string
+  /** a visual effect such as shimmering type or an aurora backdrop (see model/effects.ts) */
+  effect?: Effect
 }
 
 export interface CrakenNode {

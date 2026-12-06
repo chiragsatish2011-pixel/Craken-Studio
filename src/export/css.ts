@@ -1,4 +1,5 @@
 import { resolveStyle } from '../model/factory'
+import { EFFECT_KEYFRAMES, effectCSS, usesEffectKeyframes } from '../model/effects'
 import { fontHref, SYSTEM } from '../lib/fonts'
 import { BREAKPOINTS, type Breakpoint, type CrakenNode, type Page, type Project, type Style } from '../model/types'
 
@@ -248,7 +249,9 @@ export function compileBreakpointCSS(project: Project, page: Page, bp: Breakpoin
   for (const n of pageNodes(project, page)) {
     const fit = mediaFit(n, bp)
     rules.push(`${scope}.n-${n.id}{${declsToString(nodeDecls(project, n, bp))}${fit ? ';' + fit : ''}}`)
+    if (n.props.effect) rules.push(effectCSS(n, `${scope}.n-${n.id}`, resolveStyle(n, bp).color))
   }
+  if (usesEffectKeyframes(pageNodes(project, page))) rules.unshift(EFFECT_KEYFRAMES)
   return rules.join('\n')
 }
 
@@ -278,6 +281,9 @@ export function compileSiteCSS(project: Project, page: Page): string {
     if (bp === 'tablet') rules.unshift(`.ck-inner{max-width:none}`)
     if (rules.length) out.push(`@media (max-width:${BREAKPOINTS[bp].max}px){\n${rules.join('\n')}\n}`)
   }
+  // effects are not responsive: one rule set, after the breakpoint geometry
+  const fx = nodes.filter((n) => n.props.effect).map((n) => effectCSS(n, `.n-${n.id}`, resolveStyle(n, 'desktop').color)).filter(Boolean)
+  if (fx.length) out.push(...(usesEffectKeyframes(nodes) ? [EFFECT_KEYFRAMES] : []), ...fx)
   const pre = nodes.filter(needsPreHide).map((n) => `html.ck-js:not(.ck-ready) .n-${n.id}`)
   if (pre.length) out.push(`${pre.join(',')}{opacity:0}`)
   return out.join('\n')

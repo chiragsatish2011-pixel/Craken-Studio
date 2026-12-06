@@ -56,8 +56,10 @@ export function Canvas() {
   // ---------------------------------------------------------------- view fitting
   const fit = useCallback(() => {
     const vp = viewport.current
-    if (!vp) return
-    const z = Math.min(1, (vp.clientWidth - 96) / bpWidth)
+    // a hidden or not-yet-laid-out viewport has no width to fit into; keep the current view
+    if (!vp || vp.clientWidth < 120) return
+    // clamp to the same range as manual zoom so a narrow pane can never give zero or negative zoom
+    const z = Math.min(1, Math.max(0.05, (vp.clientWidth - 96) / bpWidth))
     useUI.getState().set({ zoom: z, pan: { x: Math.round((vp.clientWidth - bpWidth * z) / 2), y: 56 } })
   }, [bpWidth])
   useLayoutEffect(fit, [fit, page.id])

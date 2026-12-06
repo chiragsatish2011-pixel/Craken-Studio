@@ -26,6 +26,7 @@ import { ColorField, NumberField, Row, Section, Segmented, Select, Toggle } from
 import { useBind } from './bind'
 import { ContentSection } from './ContentSection'
 import { SceneSection } from './SceneSection'
+import { EffectsSection } from './EffectsSection'
 
 const SHADOWS = [
   { value: '', label: 'None' },
@@ -300,6 +301,8 @@ export function DesignTab({ ids }: { ids: string[] }) {
           )}
         </Section>
       )}
+
+      {!isRoot(doc, node.id) && <EffectsSection nodes={b.nodes} />}
 
       {single && (node.type === 'frame' || node.type === 'text') && !isRoot(doc, node.id) && (
         <Section title="Semantics" id="semantics" defaultOpen={false}>

@@ -397,3 +397,70 @@
   border-radius: 6px;
   background: var(--motion);
 }
+
+/* ---------------------------------------------------------------- effects */
+.fx-group {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.fx-group-h {
+  color: var(--text-3);
+  font-size: 11px;
+}
+.fx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+}
+.fx-tile {
+  display: grid;
+  gap: 5px;
+  padding: 4px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  text-align: center;
+  transition: border-color 120ms, background-color 120ms;
+}
+.fx-tile:hover {
+  border-color: var(--line-2);
+  background: var(--ink-2);
+}
+.fx-tile.is-on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.fx-name {
+  font-size: 11px;
+  color: var(--text-2);
+}
+/* miniatures always sit on a dark stage, like most sites using these effects */
+.fx-demo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  overflow: hidden;
+  border-radius: calc(var(--radius-m) - 2px);
+  background: #101218;
+}
+.fx-sample-text {
+  color: #c9cfdb;
+  font: 700 22px/1 var(--font-ui);
+  letter-spacing: -0.02em;
+}
+.fx-sample-surface {
+  position: absolute;
+  inset: 6px;
+  border-radius: 6px;
+  background: #1a1d27;
+}
+/* overlay-blended grain only shows on mid tones */
+.fx-sample-surface.fx-demo-grain {
+  background: linear-gradient(135deg, #4b5266, #2a2f3d);
+}
+.fx-controls {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+}
