@@ -11,3 +11,13 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// The boot screen in index.html leaves once React has painted its first frame.
+declare global {
+  interface Window {
+    __ckBoot?: () => void
+  }
+}
+// rAF waits for a real paint; the timeout covers tabs opened in the background, where rAF sleeps.
+requestAnimationFrame(() => requestAnimationFrame(() => window.__ckBoot?.()))
+setTimeout(() => window.__ckBoot?.(), 400)

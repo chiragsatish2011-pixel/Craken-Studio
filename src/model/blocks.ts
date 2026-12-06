@@ -321,16 +321,21 @@ export interface Template {
   description: string
   theme: string
   blocks: string[]
+  /** gallery filter on the home screen */
+  category: TemplateCategory
 }
 
+export const TEMPLATE_CATEGORIES = ['Startup', 'Portfolio', 'Agency', 'Event'] as const
+export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number]
+
 export const TEMPLATES: Template[] = [
-  { id: 'launch', name: 'Launch', description: 'Dark product page with a 3D hero and scroll motion.', theme: 'ink', blocks: ['nav', 'hero-3d', 'marquee', 'features', 'steps', 'cta', 'footer'] },
-  { id: 'studio', name: 'Studio', description: 'Warm editorial portfolio set in Instrument Serif.', theme: 'studio', blocks: ['nav', 'hero-editorial', 'gallery', 'split', 'faq', 'contact', 'footer'] },
-  { id: 'product', name: 'Product', description: 'Crisp software page in Geist with a violet accent.', theme: 'product', blocks: ['nav', 'hero-art', 'features', 'steps', 'faq', 'cta', 'footer'] },
-  { id: 'agency', name: 'Agency', description: 'Loud Syne type on black with an acid accent.', theme: 'agency', blocks: ['nav', 'hero-editorial', 'marquee', 'gallery', 'contact', 'footer'] },
-  { id: 'bloom', name: 'Bloom', description: 'Soft Fraunces serif on peach, friendly and warm.', theme: 'bloom', blocks: ['nav', 'hero-art', 'split', 'features', 'cta', 'footer'] },
-  { id: 'portfolio', name: 'Portfolio', description: 'Editorial serif portfolio with a work gallery.', theme: 'paper', blocks: ['nav', 'hero-centered', 'gallery', 'split', 'footer'] },
-  { id: 'event', name: 'Event', description: 'Loud condensed type, looping banner, one big call to action.', theme: 'forest', blocks: ['nav', 'hero-centered', 'marquee', 'steps', 'cta', 'footer'] },
+  { id: 'launch', category: 'Startup', name: 'Launch', description: 'Dark product page with a 3D hero and scroll motion.', theme: 'ink', blocks: ['nav', 'hero-3d', 'marquee', 'features', 'steps', 'cta', 'footer'] },
+  { id: 'studio', category: 'Portfolio', name: 'Studio', description: 'Warm editorial portfolio set in Instrument Serif.', theme: 'studio', blocks: ['nav', 'hero-editorial', 'gallery', 'split', 'faq', 'contact', 'footer'] },
+  { id: 'product', category: 'Startup', name: 'Product', description: 'Crisp software page in Geist with a violet accent.', theme: 'product', blocks: ['nav', 'hero-art', 'features', 'steps', 'faq', 'cta', 'footer'] },
+  { id: 'agency', category: 'Agency', name: 'Agency', description: 'Loud Syne type on black with an acid accent.', theme: 'agency', blocks: ['nav', 'hero-editorial', 'marquee', 'gallery', 'contact', 'footer'] },
+  { id: 'bloom', category: 'Startup', name: 'Bloom', description: 'Soft Fraunces serif on peach, friendly and warm.', theme: 'bloom', blocks: ['nav', 'hero-art', 'split', 'features', 'cta', 'footer'] },
+  { id: 'portfolio', category: 'Portfolio', name: 'Portfolio', description: 'Editorial serif portfolio with a work gallery.', theme: 'paper', blocks: ['nav', 'hero-centered', 'gallery', 'split', 'footer'] },
+  { id: 'event', category: 'Event', name: 'Event', description: 'Loud condensed type, looping banner, one big call to action.', theme: 'forest', blocks: ['nav', 'hero-centered', 'marquee', 'steps', 'cta', 'footer'] },
 ]
 
 export function projectFromTemplate(tpl: Template): Project {

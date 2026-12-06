@@ -5,10 +5,175 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Craken Studio is a free, open-source visual studio for designing, animating and publishing expressive websites without code." />
-    <meta name="theme-color" content="#0e0f12" />
+    <meta name="theme-color" content="#09090b" />
     <title>Craken Studio</title>
+    <script>
+      // Theme before first paint, so the boot screen and the app never flash the wrong colours.
+      try {
+        var t = localStorage.getItem('craken-theme')
+        document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark'
+      }
+    </script>
+    <style>
+      /* Boot screen. Plain HTML + CSS so it shows while the app's JavaScript is still loading.
+         src/main.tsx calls window.__ckBoot() once React has painted, and the screen bows out. */
+      #ck-boot {
+        --bg: #09090b;
+        --fg: #f4f4f5;
+        --mute: #71717a;
+        --track: rgb(255 255 255 / 0.08);
+        position: fixed;
+        inset: 0;
+        z-index: 2147483000;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(60% 50% at 50% 46%, rgb(124 92 255 / 0.14), transparent 70%), var(--bg);
+        color: var(--fg);
+        font-family: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 520ms;
+      }
+      [data-theme='light'] #ck-boot {
+        --bg: #f4f4f6;
+        --fg: #17171a;
+        --mute: #8a8a93;
+        --track: rgb(0 0 0 / 0.08);
+        background: radial-gradient(60% 50% at 50% 46%, rgb(109 74 255 / 0.1), transparent 70%), var(--bg);
+      }
+      #ck-boot .ck-b-stack {
+        display: grid;
+        justify-items: center;
+        gap: 22px;
+        transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1), filter 620ms;
+      }
+      #ck-boot svg {
+        width: 84px;
+        height: 84px;
+        overflow: visible;
+      }
+      #ck-boot .ck-b-arc {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: ck-b-draw 1000ms cubic-bezier(0.65, 0, 0.35, 1) 120ms forwards;
+      }
+      #ck-boot .ck-b-dot {
+        transform-origin: 16px 16px;
+        transform: scale(0);
+        animation: ck-b-pop 640ms cubic-bezier(0.34, 1.56, 0.64, 1) 760ms forwards;
+      }
+      #ck-boot .ck-b-ping {
+        transform-origin: 16px 16px;
+        opacity: 0;
+        animation: ck-b-ping 1100ms cubic-bezier(0.16, 1, 0.3, 1) 1000ms forwards;
+      }
+      #ck-boot .ck-b-word {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+      #ck-boot .ck-b-word span {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(10px);
+        filter: blur(6px);
+        animation: ck-b-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      #ck-boot .ck-b-word span:nth-child(1) { animation-delay: 620ms; }
+      #ck-boot .ck-b-word span:nth-child(2) { animation-delay: 720ms; color: var(--mute); font-weight: 500; }
+      #ck-boot .ck-b-bar {
+        position: relative;
+        width: 132px;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: var(--track);
+        opacity: 0;
+        animation: ck-b-fade 400ms ease 900ms forwards;
+      }
+      #ck-boot .ck-b-bar::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, transparent, #9479ff, #f5b544);
+        animation: ck-b-run 1300ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+      #ck-boot.ck-out {
+        opacity: 0;
+        visibility: hidden;
+      }
+      #ck-boot.ck-out .ck-b-stack {
+        transform: scale(1.08);
+        filter: blur(8px);
+      }
+      @keyframes ck-b-draw { to { stroke-dashoffset: 0; } }
+      @keyframes ck-b-pop { to { transform: scale(1); } }
+      @keyframes ck-b-ping {
+        0% { opacity: 0.7; transform: scale(1); }
+        100% { opacity: 0; transform: scale(4.2); }
+      }
+      @keyframes ck-b-rise { to { opacity: 1; transform: none; filter: none; } }
+      @keyframes ck-b-fade { to { opacity: 1; } }
+      @keyframes ck-b-run {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(250%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #ck-boot *,
+        #ck-boot .ck-b-stack {
+          animation-duration: 1ms !important;
+          animation-delay: 0ms !important;
+          transition: none !important;
+        }
+        #ck-boot .ck-b-bar::after { animation: none; width: 100%; opacity: 0.5; }
+      }
+    </style>
   </head>
   <body>
+    <div id="ck-boot" role="status" aria-label="Loading Craken Studio">
+      <div class="ck-b-stack">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ck-b-g" x1="6" y1="5" x2="26" y2="27" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#b9a6ff" />
+              <stop offset="1" stop-color="#6d4aff" />
+            </linearGradient>
+          </defs>
+          <path class="ck-b-arc" d="M23.42 8.58A10.5 10.5 0 1 0 23.42 23.42" pathLength="1" stroke="url(#ck-b-g)" stroke-width="5.2" stroke-linecap="round" />
+          <circle class="ck-b-ping" cx="16" cy="16" r="3.4" fill="none" stroke="#f5b544" stroke-width="0.8" />
+          <circle class="ck-b-dot" cx="16" cy="16" r="3.4" fill="#f5b544" />
+        </svg>
+        <div class="ck-b-word" aria-hidden="true"><span>Craken</span><span>Studio</span></div>
+        <div class="ck-b-bar" aria-hidden="true"></div>
+      </div>
+    </div>
+    <script>
+      ;(function () {
+        var shown = performance.now()
+        var ready = false
+        // Long enough to see the mark complete, never longer than the app needs once that's done.
+        var MIN = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1250
+        function leave() {
+          var el = document.getElementById('ck-boot')
+          if (!el || ready) return
+          ready = true
+          el.classList.add('ck-out')
+          setTimeout(function () {
+            el.remove()
+          }, 700)
+        }
+        window.__ckBoot = function () {
+          setTimeout(leave, Math.max(0, MIN - (performance.now() - shown)))
+        }
+        // Safety net: never trap anyone behind the boot screen if the app fails to start.
+        setTimeout(leave, 12000)
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
