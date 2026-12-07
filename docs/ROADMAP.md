@@ -18,13 +18,13 @@ Status key: **Shipped** means verified in a real browser and survives export. **
 | --- | --- | --- |
 | Project dashboard, templates, open backup | Shipped | |
 | Freeform canvas, layers, inspector, undo/redo, autosave | Shipped | IndexedDB, snapshot history |
-| Dark / light theme | Shipped | Per user |
+| Dark / light theme | Shipped | Per user. Graphite chrome with tonal depth, warm paper canvas in both themes, one lime intent colour, blue selection |
 | Floating tool dock | Shipped | Tooltips show shortcuts |
 | Command palette (Ctrl+K) | Shipped | One registry: `src/editor/commands.ts` |
 | Context menu | Shipped | Reads the same registry |
 | Collapsible, resizable panels; minimize UI (Ctrl+\\) | Shipped | Saved per user, not per project |
 | Marquee selection, smart guides with distances, equal-spacing guides | Planned | Next up |
-| Rulers and draggable guides | Planned | |
+| Rulers and draggable guides | Shipped | Rulers repaint on theme change |
 | Saved workspace presets (Design / Motion / 3D) | Planned | |
 | Multi-page artboard overview | Planned | |
 | Custom breakpoints (any width) | Planned | Today: desktop, tablet, mobile |
@@ -37,11 +37,13 @@ Status key: **Shipped** means verified in a real browser and survives export. **
 | Text, image, video, button, shape, frame, 3D nodes | Shipped | |
 | Fill, gradient, border, shadow, blur, blend, opacity | Partial | Shadows are one CSS string; needs a layered editor |
 | Custom HSB colour picker, eyedropper, document swatches | Planned | |
-| Vector tools: pen, line/arrow, polygon, star | Planned | Exported as SVG |
+| Decorative shapes: blob, burst, arch, flower, squiggle, star | Shipped | Generated outlines exported as inline SVG; fill paints the shape; Shuffle cuts a new blob; float at the edges on smaller screens |
+| Vector tools: pen, line/arrow, polygon, boolean ops | Planned | Exported as SVG |
 | Reusable components, variants, overrides, detach | Shipped | Ctrl+Alt+K / Ctrl+Alt+B; copies follow the main live and keep their own changes; variant switch carries overrides by layer name; nested components; duplicating a main makes a copy |
 | Interactive variants (hover / press switches variant on the published site) | Planned | |
 | Component properties: text, boolean, instance swap | Planned | Variant properties only today |
-| Design tokens with themes | Planned | |
+| Style kits: restyle a whole site in one step | Shipped | Page settings → Style kit. Colours (inside gradients and shadows too), fonts and corners move by role; hand-picked colours stay. Kits: Ink, Paper, Studio, Product, Agency, Bloom, Meadow, Forest |
+| Design tokens with themes | Planned | Style kits are the first step; editable tokens next |
 | Copy/paste style, saved styles | Planned | |
 | Custom fonts, variable-font axes | Partial | |
 
@@ -108,7 +110,7 @@ Craken aims to beat Figma, Framer and Spline at *shipping* an expressive website
 
 | Studio | Today | Biggest gaps |
 | --- | --- | --- |
-| Design | Freeform canvas, frames, text, shapes, images, effects, breakpoints, components and variants | Design tokens, vector pen and boolean ops, Figma-grade auto layout |
+| Design | Freeform canvas, frames, text, shapes and decorative shapes, images, effects, breakpoints, components and variants, style kits | Design tokens, vector pen and boolean ops, Figma-grade auto layout |
 | Motion | Presets, keyframes, curves, text effects, scroll, interactions | Sequences across elements, keyframe marquee, preset files |
 | 3D | three.js primitives and GLB, materials, pointer and scroll behaviours | Scene hierarchy, lights and cameras, states and events |
 | Quality | Check tab with one-click fixes | Rendered-page audit (see above) |
@@ -118,6 +120,18 @@ Craken aims to beat Figma, Framer and Spline at *shipping* an expressive website
 | Engineering (data, backend, workflows) | Not started | Will connect to services you own (for example your Supabase project or your webhook); Craken does not host them |
 
 **Free and yours.** Everything in Craken runs on your device. Paid services are always yours: you connect your own Vercel, Netlify or GitHub account, and later your own database, form endpoint or API keys. Craken never resells hosting or holds your keys on a server. Engines whose licence forbids embedding (for example n8n's Sustainable Use Licence) are integrated by connecting to your instance, not bundled.
+
+## Graphical, illustration-led sites (research notes and next steps)
+
+Sites in the warm, illustration-led style (cream paper, very large tight display type, flat paper-cut shapes in a few saturated colours, rounded cards, a floating pill nav, no shadows) are built from a small set of tools. Craken now has the core of it: decorative shapes, the Meadow kit and template, sticker cards and restyle. Next, in order:
+
+1. Sticker presets: a shape plus a short label, set at a slight angle, with a press and wiggle state.
+2. Shape boolean ops and the pen, so people can cut their own outlines.
+3. Pattern fills (dots, stripes, grain) for sections and shapes, exported as CSS.
+4. A palette editor on each kit, so the illustration colours can be changed in one place.
+5. Hand-drawn underline and circle accents for words in a heading.
+
+Research to do: compare more reference sites through Refero (refero.design) once its MCP connector is set up on this machine. The connector needs the owner's own token and a restart, so it is not configured automatically.
 
 ## The component contract (design target)
 

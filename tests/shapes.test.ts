@@ -31,3 +31,20 @@ describe('decorative shapes', () => {
     expect(isVectorNode(createNode('shape', {}, { shape: 'rect' }))).toBe(false)
   })
 })
+
+describe('shape export', () => {
+  it('writes the SVG into the exported page and colours it through CSS color', async () => {
+    const { projectFromTemplate, TEMPLATES } = await import('../src/model/blocks')
+    const { renderNodeHTML } = await import('../src/export/html')
+    const { nodeDecls } = await import('../src/export/css')
+    const p = projectFromTemplate(TEMPLATES.find((t) => t.id === 'meadow')!)
+    const blob = Object.values(p.nodes).find((n) => n.props.shape === 'blob')!
+    const html = renderNodeHTML(p, blob.id, (s) => s ?? '')
+    expect(html).toContain('<svg class="ck-shape"')
+    expect(html).toContain('aria-hidden="true"')
+    const d = nodeDecls(p, blob, 'desktop') as Record<string, string>
+    expect(d.color).toBe(blob.style.fill)
+    expect(d.background).toBeUndefined()
+    expect(d['border-radius']).toBeUndefined()
+  })
+})
