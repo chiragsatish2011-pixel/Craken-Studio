@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { existsSync, promises as fs, watch, type FSWatcher } from 'node:fs'
 import type { Server } from 'node:http'
 import { join, relative } from 'node:path'
@@ -42,6 +42,32 @@ interface Revision {
  *  - every write is recorded with its "before" text, so it can be undone,
  *  - edits made outside Craken are detected and announced.
  */
+/** What the engine needs from a started preview runner: Node's ChildProcess and Electron's UtilityProcess both fit. */
+export interface RunnerProcess {
+  stdout: NodeJS.ReadableStream | null
+  stderr: NodeJS.ReadableStream | null
+  on(event: 'exit', fn: (code: number | null) => void): unknown
+  kill(): unknown
+}
+
+/** Starts engine/runner.ts as a separate Node process. A desktop shell can inject its own (e.g. Electron's utilityProcess.fork). */
+export type RunnerLauncher = (runner: string, args: string[], opts: { cwd: string; env: NodeJS.ProcessEnv }) => RunnerProcess
+
+/**
+ * Default launcher: the running Node binary. Inside Electron, process.execPath is the app itself, which ignores
+ * the script and starts the app again; ELECTRON_RUN_AS_NODE makes it behave as Node (measured in poc/desktop).
+ */
+export const nodeLauncher: RunnerLauncher = (runner, args, { cwd, env }) =>
+  spawn(process.execPath, [runner, ...args], { cwd, env: process.versions.electron ? { ...env, ELECTRON_RUN_AS_NODE: '1' } : env, stdio: ['ignore', 'pipe', 'pipe'] })
+
+/** A preview that has not reported ready by then is reported as failed instead of "starting" forever. */
+export const PREVIEW_START_TIMEOUT_MS = 90_000
+
+export interface EngineOptions {
+  launchRunner?: RunnerLauncher
+  previewTimeoutMs?: number
+}
+
 export class Engine {
   private index: ScanIndex | null = null
   private revisions: Revision[] = []
@@ -51,16 +77,21 @@ export class Engine {
   private listeners = new Set<(e: EngineEvent) => void>()
   private watcher: FSWatcher | null = null
   private debounce = new Map<string, NodeJS.Timeout>()
-  private child: ChildProcess | null = null
+  private child: RunnerProcess | null = null
+  private startTimer: NodeJS.Timeout | null = null
   private staticServer: Server | null = null
   private preview: EngineInfo['preview'] = { url: null, status: 'stopped', error: null }
   private queue: Promise<unknown> = Promise.resolve()
 
   readonly root: string
   readonly editorOrigins: string[]
-  constructor(root: string, editorOrigins: string[]) {
+  private readonly launchRunner: RunnerLauncher
+  private readonly previewTimeoutMs: number
+  constructor(root: string, editorOrigins: string[], opts: EngineOptions = {}) {
     this.root = root
     this.editorOrigins = editorOrigins
+    this.launchRunner = opts.launchRunner ?? nodeLauncher
+    this.previewTimeoutMs = opts.previewTimeoutMs ?? PREVIEW_START_TIMEOUT_MS
   }
 
   info(): EngineInfo {
@@ -243,11 +274,18 @@ export class Engine {
     const runner = fileURLToPath(new URL('./runner.ts', import.meta.url))
     // The child gets a minimal environment: never the engine's session token.
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE, NODE_ENV: 'development', TEMP: process.env.TEMP, TMP: process.env.TMP }
-    const child = spawn(process.execPath, [runner, this.root, JSON.stringify(this.editorOrigins)], { cwd: this.root, env, stdio: ['ignore', 'pipe', 'pipe'] })
+    const child = this.launchRunner(runner, [this.root, JSON.stringify(this.editorOrigins)], { cwd: this.root, env })
     this.child = child
+    this.startTimer = setTimeout(() => {
+      if (this.child !== child || this.preview.status !== 'starting') return
+      this.setPreview({ status: 'failed', url: null, error: `The preview did not start within ${Math.round(this.previewTimeoutMs / 1000)} seconds.` })
+      child.kill()
+    }, this.previewTimeoutMs)
+    this.startTimer.unref?.()
     const onLine = (line: string) => {
       const ready = line.match(/CRAKEN_READY (\S+)/)
       const failed = line.match(/CRAKEN_FAILED (.*)/)
+      if (ready || failed) this.clearStartTimer()
       if (ready) this.setPreview({ status: 'running', url: ready[1] })
       else if (failed) this.setPreview({ status: 'failed', error: failed[1] })
       else if (line.trim()) this.emit({ type: 'log', line: line.replace(/\x1b\[[0-9;]*m/g, '') })
@@ -265,12 +303,19 @@ export class Engine {
     child.on('exit', (code) => {
       if (this.child !== child) return
       this.child = null
+      this.clearStartTimer()
       if (this.preview.status !== 'failed') this.setPreview({ status: code === 0 ? 'stopped' : 'failed', url: null, error: code === 0 ? null : this.preview.error ?? `Preview stopped (exit ${code}).` })
     })
     return this.preview
   }
 
+  private clearStartTimer() {
+    if (this.startTimer) clearTimeout(this.startTimer)
+    this.startTimer = null
+  }
+
   async stopPreview() {
+    this.clearStartTimer()
     this.child?.kill()
     this.child = null
     await new Promise<void>((r) => (this.staticServer ? this.staticServer.close(() => r()) : r()))

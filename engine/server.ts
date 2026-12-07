@@ -1,7 +1,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { EditRequest, EngineError } from '../src/source/protocol.ts'
-import { Engine, EngineFailure } from './engine.ts'
+import { Engine, EngineFailure, type EngineOptions } from './engine.ts'
 
 export interface EngineServer {
   server: Server
@@ -22,9 +22,9 @@ const MAX_BODY = 256 * 1024
  *  - requires `Authorization: Bearer <token>` on every call;
  *  - never runs shell commands; the only process it starts is the preview runner.
  */
-export async function startEngineServer(opts: { root: string; port?: number; editorOrigins: string[]; token?: string }): Promise<EngineServer> {
+export async function startEngineServer(opts: { root: string; port?: number; editorOrigins: string[]; token?: string } & EngineOptions): Promise<EngineServer> {
   const token = opts.token ?? randomBytes(24).toString('base64url')
-  const engine = new Engine(opts.root, opts.editorOrigins)
+  const engine = new Engine(opts.root, opts.editorOrigins, { launchRunner: opts.launchRunner, previewTimeoutMs: opts.previewTimeoutMs })
   const tokenBuf = Buffer.from(token)
   let port = 0
 

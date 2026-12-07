@@ -39,7 +39,7 @@ This document keeps four kinds of statement apart:
 
 **Measured verdict:**
 
-- **Electron:** the engine runs unchanged *except* for the Vite preview launcher. That needs a change in `engine/engine.ts` (see "What the engine would need").
+- **Electron:** the engine runs unchanged *except* for the Vite preview launcher. **Fixed on this branch** (see "What the engine would need"). Re-measured on 7 December 2026 with a rebuilt packaged app: the React/Vite preview now reaches `running` (`http://127.0.0.1:5800/`). Before the fix it stayed at `starting`.
 - **Tauri:** the engine runs unchanged, but only by shipping a Node runtime as a sidecar. Tauri's own Rust backend can't host it.
 
 ### 2. Rendering of the three.js editor canvas
@@ -137,11 +137,12 @@ The sketch provider is in `src/updates/desktop.ts`. Nothing imports it yet.
 
 ## What the engine would need
 
-- **Electron:** one change, in how `startPreview()` launches `runner.ts`. Either:
-  - (a) pass `ELECTRON_RUN_AS_NODE=1` in the child's minimal env (measured to work); or
-  - (b) let the host inject the spawner, so Electron can use `utilityProcess.fork()`.
+- **Electron: done on this branch** (`engine/engine.ts`, tested in `tests/engine-preview-launcher.test.ts`):
+  - `Engine` and `startEngineServer` accept a `launchRunner` option, so a hardened shell can inject `utilityProcess.fork()`. The `RunnerProcess` interface fits both a Node `ChildProcess` and an Electron `UtilityProcess`.
+  - The default launcher still spawns `process.execPath`. Under Electron (`process.versions.electron`) it adds `ELECTRON_RUN_AS_NODE=1`. The child gets no token either way.
+  - A preview that hasn't reported ready within 90 s is reported as `failed` and its process stopped, instead of staying at `starting` forever.
 
-  *Opinion:* prefer (b), because (a) stops working once the `RunAsNode` fuse is turned off for hardening.
+  *Opinion:* a shipped app should inject `utilityProcess.fork()`. The `ELECTRON_RUN_AS_NODE` default stops working once the `RunAsNode` fuse is turned off for hardening.
 - **Both shells:** the engine's runtime dependencies are not declared in `package.json`. They arrive through Vite: `magic-string`, `parse5` and `rolldown`, whose native binding is 24 MB. A packaged app must declare and ship them.
 
 ## Opinion
@@ -158,7 +159,7 @@ These are judgements, not measurements.
 
 **Choose Electron** (electron-builder 26.x + electron-updater 6.8.x) for the desktop shell, then:
 
-1. Make the preview launcher injectable in `engine/engine.ts`, and use `utilityProcess.fork()` under Electron.
+1. Inject `utilityProcess.fork()` through the new `launchRunner` option (the launcher is now injectable; done on this branch).
 2. Declare the engine's runtime dependencies.
 3. Wire `src/updates/desktop.ts` to a preload bridge over `autoUpdater`, and keep `decide()` as the only rollout authority.
 4. Set up Authenticode signing with `publisherName` before the first build leaves a developer machine. Plan the move to signed manifests when electron-builder 27 ships stable.
