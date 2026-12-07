@@ -1,37 +1,43 @@
 /* Craken Studio — editor design tokens.
-   Two themes, one system: neutral ink surfaces that recede, one violet accent for
-   selection and intent, amber reserved for motion. Components only read tokens. */
+   Two themes, one system: graphite surfaces that recede around a warm paper
+   canvas, one restrained lime for intent, blue for selection, amber for motion. Components only read tokens. */
 :root,
 :root[data-theme='dark'] {
-  --shell: #070708; /* window chrome the panels float on */
-  --ink-0: #0c0c0e; /* canvas void */
-  --ink-1: #141416; /* panels */
-  --ink-2: #1b1b1e; /* inputs, raised */
-  --ink-3: #232327; /* hover */
-  --ink-4: #2c2c31; /* active, pressed */
-  --line: rgb(255 255 255 / 0.065);
-  --line-2: rgb(255 255 255 / 0.11);
-  --text: #f4f4f5;
-  --text-2: #a8a8b0;
-  --text-3: #76767f;
-  --accent: #6e56ff;
-  --accent-hi: #8b78ff;
-  --accent-text: #ffffff;
-  --sel: #7c5cff; /* selection, focus */
-  --sel-soft: rgb(124 92 255 / 0.18);
+  /* Graphite: warm near-neutral greys. Depth comes from tonal steps, not glass. */
+  --shell: #0e0f0d; /* window chrome the panels float on */
+  --ink-0: #121311; /* recessed wells */
+  --ink-1: #191a17; /* panels */
+  --ink-2: #21221f; /* inputs, raised */
+  --ink-3: #2a2b27; /* hover */
+  --ink-4: #333530; /* active, pressed */
+  --line: rgb(255 255 240 / 0.065);
+  --line-2: rgb(255 255 240 / 0.12);
+  --text: #f3f3ee;
+  --text-2: #aeaea5;
+  --text-3: #7d7d75;
+  /* one restrained lime for intent; selection stays a clear blue that reads on any artwork */
+  --accent: #c5f06a;
+  --accent-hi: #d6fb8a;
+  --accent-text: #141510;
+  --sel: #3d7dff;
+  --sel-soft: rgb(61 125 255 / 0.16);
   --motion: #f5b544; /* keyframes, playhead, animated layers */
   --motion-soft: rgb(245 181 68 / 0.15);
   --danger: #f2685a;
   --danger-text: #ffd9d4;
   --ok: #4fd18b;
-  /* depth: a 1px top highlight makes raised surfaces read as physical */
-  --edge-hi: inset 0 1px 0 rgb(255 255 255 / 0.045);
-  --panel-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 0 0 1px rgb(0 0 0 / 0.4), 0 10px 30px -12px rgb(0 0 0 / 0.7);
-  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px -10px rgb(0 0 0 / 0.65), 0 4px 10px -4px rgb(0 0 0 / 0.5);
-  --glow: 0 0 0 1px rgb(124 92 255 / 0.5), 0 6px 22px -6px rgb(110 86 255 / 0.75);
+  --edge-hi: inset 0 1px 0 rgb(255 255 240 / 0.05);
+  --panel-shadow: inset 0 1px 0 rgb(255 255 240 / 0.045), 0 0 0 1px rgb(0 0 0 / 0.45), 0 12px 32px -14px rgb(0 0 0 / 0.75);
+  --shadow-pop: 0 0 0 1px rgb(255 255 240 / 0.08), 0 16px 40px -10px rgb(0 0 0 / 0.65), 0 4px 10px -4px rgb(0 0 0 / 0.5);
+  --glow: 0 0 0 1px rgb(197 240 106 / 0.55), 0 6px 22px -8px rgb(197 240 106 / 0.55);
   --canvas-dot: rgb(255 255 255 / 0.055);
-  --artboard-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 30px 80px rgb(0 0 0 / 0.55);
-  --dock-bg: rgb(27 27 30 / 0.82);
+  /* the canvas is the hero: warm paper under the work, whatever the chrome */
+  --canvas-bg: #e7e3d9;
+  --canvas-grid: rgb(52 44 30 / 0.11);
+  --canvas-ink: #5d594f;
+  --canvas-ink-2: #8a857a;
+  --artboard-shadow: 0 0 0 1px rgb(52 44 30 / 0.08), 0 1px 2px rgb(52 44 30 / 0.06), 0 30px 70px -20px rgb(60 45 25 / 0.32);
+  --dock-bg: #20211e;
   color-scheme: dark;
 }
 /* Light: warm stone and paper rather than cold grey; white surfaces float on soft shadow. */
@@ -47,11 +53,11 @@
   --text: #1b1a18;
   --text-2: #5c5952;
   --text-3: #8f8b83;
-  --accent: #5b3df5;
-  --accent-hi: #4a2ce6;
+  --accent: #4a7a12;
+  --accent-hi: #3c690a;
   --accent-text: #ffffff;
-  --sel: #6d4aff;
-  --sel-soft: rgb(109 74 255 / 0.12);
+  --sel: #2f6bf0;
+  --sel-soft: rgb(47 107 240 / 0.12);
   --motion: #d98a0b;
   --motion-soft: rgb(217 138 11 / 0.14);
   --danger: #d83b2b;
@@ -60,7 +66,11 @@
   --edge-hi: inset 0 1px 0 rgb(255 255 255 / 0.9);
   --panel-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 0 0 1px rgb(40 32 20 / 0.06), 0 1px 2px rgb(40 32 20 / 0.05), 0 12px 32px -14px rgb(60 45 25 / 0.22);
   --shadow-pop: 0 0 0 1px rgb(40 32 20 / 0.07), 0 18px 40px -12px rgb(60 45 25 / 0.25), 0 4px 10px -4px rgb(60 45 25 / 0.12);
-  --glow: 0 0 0 1px rgb(91 61 245 / 0.35), 0 8px 20px -8px rgb(91 61 245 / 0.55);
+  --glow: 0 0 0 1px rgb(74 122 18 / 0.35), 0 8px 20px -8px rgb(74 122 18 / 0.45);
+  --canvas-bg: #ebe8e0;
+  --canvas-grid: rgb(52 44 30 / 0.1);
+  --canvas-ink: #5d594f;
+  --canvas-ink-2: #8a857a;
   --canvas-dot: rgb(40 32 20 / 0.09);
   --artboard-shadow: 0 0 0 1px rgb(40 32 20 / 0.06), 0 30px 70px -18px rgb(60 45 25 / 0.28);
   --dock-bg: rgb(252 252 251 / 0.88);

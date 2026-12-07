@@ -15,7 +15,7 @@ function initial(): Theme {
 
 function apply(t: Theme) {
   document.documentElement.dataset.theme = t
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#070708' : '#e7e5e1')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0e0f0d' : '#e7e5e1')
 }
 
 /** Editor chrome theme. Never affects the user's site, only the studio around it. */

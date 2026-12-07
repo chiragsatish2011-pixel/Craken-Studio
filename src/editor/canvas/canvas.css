@@ -3,8 +3,8 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  background-color: var(--ink-0);
-  background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+  background-color: var(--canvas-bg);
+  background-image: radial-gradient(var(--canvas-grid) 1px, transparent 1px);
   background-size: 20px 20px;
   touch-action: none;
   user-select: none;
@@ -20,12 +20,12 @@
   bottom: 100%;
   left: 0;
   padding-bottom: 0.6em;
-  color: var(--text-2);
+  color: var(--canvas-ink);
   font-weight: 500;
   white-space: nowrap;
 }
 .cv-bp-label span {
-  color: var(--text-3);
+  color: var(--canvas-ink-2);
   margin-left: 0.6em;
   font-weight: 400;
 }
@@ -344,7 +344,7 @@
   inset: 0;
   z-index: 2147483000;
   pointer-events: none;
-  box-shadow: 0 0 0 100000px color-mix(in srgb, var(--ink-0) 62%, transparent);
+  box-shadow: 0 0 0 100000px color-mix(in srgb, var(--canvas-bg) 70%, transparent);
 }
 
 /* frame edges: drag to preview other widths (and the height of a free-form page) */
@@ -399,7 +399,7 @@
   padding: 0.15em 0.6em;
   border-radius: 99px;
   background: var(--sel-soft);
-  color: var(--accent-hi);
+  color: var(--sel);
   font-weight: 500;
 }
 .cv-bp-reset:hover {

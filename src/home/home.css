@@ -275,7 +275,7 @@
 }
 .ct-accent .ct-art {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-text);
 }
 
 /* sections */

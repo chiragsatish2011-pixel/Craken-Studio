@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTheme } from '../../lib/theme'
 import type { Breakpoint, Page } from '../../model/types'
 import { useProject } from '../../store/project'
 
@@ -43,6 +44,7 @@ export function Rulers({ viewport, zoom, pan, page, bp, span }: Props) {
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [drag, setDrag] = useState<Drag | null>(null)
   const guides = pageGuides(page, bp)
+  const theme = useTheme((s) => s.theme)
 
   // A passive effect, not a layout effect: the viewport is our parent, and React attaches a
   // parent's ref only after its children's layout effects have run, so it would still be null.
@@ -62,7 +64,7 @@ export function Rulers({ viewport, zoom, pan, page, bp, span }: Props) {
     const bg = cs.getPropertyValue('--ink-1').trim()
     const tick = cs.getPropertyValue('--text-3').trim()
     const sel = cs.getPropertyValue('--sel-soft').trim()
-    const accent = cs.getPropertyValue('--accent').trim()
+    const guide = '#00b3ff' // the same cyan as the guides themselves (.ug in canvas.css)
     const dpr = devicePixelRatio || 1
     const step = stepFor(zoom)
     const minor = step / (step % 5 === 0 ? 5 : 2)
@@ -115,12 +117,13 @@ export function Rulers({ viewport, zoom, pan, page, bp, span }: Props) {
       }
       g.stroke()
       // existing guides as accent ticks
-      g.fillStyle = accent
+      g.fillStyle = guide
       for (const gv of horizontal ? guides.x : guides.y) g.fillRect(Math.round(gv * zoom + off), 0, 1, RULER)
     }
     draw(top.current, true)
     draw(left.current, false)
-  }, [size, zoom, pan, span, guides])
+    // theme: the rulers are painted, so a theme switch must repaint them with the new tokens
+  }, [size, zoom, pan, span, guides, theme])
 
   // ---------------------------------------------------------------- guide dragging
   const startGuide = (e: React.PointerEvent, axis: 'x' | 'y', index: number | null) => {

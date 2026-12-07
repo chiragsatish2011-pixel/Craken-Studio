@@ -15,6 +15,7 @@ import {
   Underline,
   Undo2,
 } from 'lucide-react'
+import { useLayoutEffect, useState } from 'react'
 import { FONT_LIBRARY, ensureFont } from '../../lib/fonts'
 import { resolveStyle } from '../../model/factory'
 import { isRoot } from '../../model/tree'
@@ -46,6 +47,7 @@ export function DesignTab({ ids }: { ids: string[] }) {
   const b = useBind(ids)
   const doc = useProject((s) => s.doc)!
   const node = b.nodes[0]
+  const measured = useMeasured(b.nodes.length === 1 ? node?.id : undefined)
   if (!node) return null
   const types = new Set(b.nodes.map((n) => n.type))
   const single = b.nodes.length === 1
@@ -56,6 +58,13 @@ export function DesignTab({ ids }: { ids: string[] }) {
   const rootChild = !!parent && isRoot(doc, parent.id)
   const ovBp = b.bp === 'desktop' ? null : b.bp
   const anyOverride = !!ovBp && b.nodes.some((n) => Object.keys(n.overrides[ovBp] ?? {}).length > 0)
+  // a hugging side shows its real, measured size; typing a number pins it to that size
+  const hug = (axis: 'w' | 'h') => {
+    const mode = axis === 'w' ? 'wMode' : 'hMode'
+    if (!single || b.get(mode) !== 'hug') return {}
+    const v = axis === 'w' ? measured.w : measured.h
+    return { value: v ?? null, title: 'Hugs its content. Type a size to fix it.', onCommit: (n: number) => b.set({ [axis]: n, [mode]: 'fixed' }, axis === 'w' ? 'Width' : 'Height') }
+  }
 
   return (
     <div>
@@ -92,8 +101,8 @@ export function DesignTab({ ids }: { ids: string[] }) {
           </Row>
         )}
         <Row cols={2}>
-          <NumberField label="W" {...b.num('w', 'Width', { min: 1 })} />
-          <NumberField label="H" {...b.num('h', 'Height', { min: 1 })} />
+          <NumberField label="W" {...b.num('w', 'Width', { min: 1 })} {...hug('w')} />
+          <NumberField label="H" {...b.num('h', 'Height', { min: 1 })} {...hug('h')} />
         </Row>
         <Row cols={2}>
           <Select
@@ -372,3 +381,18 @@ const GRADIENTS = [
   { value: 'conic-gradient(from 210deg at 50% 50%, #ff8a5b, #ffd36e, #7ad3c0, #8aa2ff, #ff8a5b)', label: 'Spectrum' },
   { value: 'linear-gradient(90deg, #111 0%, #3a3a3a 100%)', label: 'Graphite' },
 ]
+
+/** The rendered size of a layer on the canvas, in design pixels (offset sizes ignore the canvas zoom). */
+function useMeasured(id: string | undefined): { w?: number; h?: number } {
+  const [size, setSize] = useState<{ w?: number; h?: number }>({})
+  useLayoutEffect(() => {
+    const el = id ? (document.querySelector(`.cv [data-node="${id}"]`) as HTMLElement | null) : null
+    if (!el) return setSize({})
+    const read = () => setSize({ w: el.offsetWidth, h: el.offsetHeight })
+    read()
+    const ro = new ResizeObserver(read)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [id])
+  return size
+}

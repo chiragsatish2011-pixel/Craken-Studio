@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
 /**
- * The Craken mark: a heavy "C" ring in the editor's violet (design, intent) around
+ * The Craken mark: a heavy "C" ring in the editor's lime (design, intent) around
  * an amber dot (the playhead, motion). The same geometry is drawn by the boot
  * splash in index.html and by public/favicon.svg, so keep the three in step.
  */
@@ -15,8 +15,8 @@ export function Logo({ size = 20, mono = false }: { size?: number; mono?: boolea
       {!mono && (
         <defs>
           <linearGradient id={grad} x1="6" y1="5" x2="26" y2="27" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#b9a6ff" />
-            <stop offset="1" stopColor="#6d4aff" />
+            <stop stopColor="#e6ffab" />
+            <stop offset="1" stopColor="#8cc63a" />
           </linearGradient>
         </defs>
       )}
