@@ -103,11 +103,11 @@ export function addNode(type: NodeType, opts: { parent?: string; style?: Partial
   const ps = resolveStyle(parent, breakpoint)
   const node = createNode(type, {}, opts.props)
   if (opts.name) node.name = opts.name
-  // centre in the parent by default
-  const pw = parent.id === page.rootId ? 1440 : ps.wMode === 'fill' ? (breakpoint === 'desktop' ? 1440 : breakpoint === 'tablet' ? 834 : 390) : ps.w
-  node.style.x = Math.max(0, Math.round((pw - node.style.w) / 2))
-  node.style.y = Math.max(0, Math.round((ps.h - node.style.h) / 2))
   Object.assign(node.style, opts.style)
+  // centre in the parent by default, using the final size so a sized layer lands in the middle
+  const pw = parent.id === page.rootId ? 1440 : ps.wMode === 'fill' ? (breakpoint === 'desktop' ? 1440 : breakpoint === 'tablet' ? 834 : 390) : ps.w
+  if (opts.style?.x === undefined) node.style.x = Math.max(0, Math.round((pw - node.style.w) / 2))
+  if (opts.style?.y === undefined) node.style.y = Math.max(0, Math.round((ps.h - node.style.h) / 2))
   if (breakpoint !== 'desktop') {
     // placed for the viewport being edited; larger breakpoints keep the centred default
     node.overrides[breakpoint] = { x: node.style.x, y: node.style.y }

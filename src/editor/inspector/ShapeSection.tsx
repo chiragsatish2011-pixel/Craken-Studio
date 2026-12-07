@@ -1,8 +1,8 @@
 import { Dices } from 'lucide-react'
 import { SHAPE_INFO, VECTOR_SHAPES, isVectorShape, shapePath, shapePoints, type VectorShape } from '../../model/shapes'
 import type { CrakenNode, ShapeKind } from '../../model/types'
-import { addNode, setProps } from '../../store/ops'
-import { useProject } from '../../store/project'
+import { setProps } from '../../store/ops'
+import { insertShape, newSeed, shuffleShapes } from '../../store/designOps'
 import { NumberField, Row, Section } from '../controls/controls'
 import './shapes.css'
 
@@ -18,8 +18,6 @@ export function ShapeGlyph({ kind, points, seed, size = 22 }: { kind: ShapeKind;
     </svg>
   )
 }
-
-const newSeed = () => 1 + Math.floor(Math.random() * 99999)
 
 /** Design tab: switch a shape between rectangle, ellipse and the decorative outlines, then tune it. */
 export function ShapeSection({ nodes }: { nodes: CrakenNode[] }) {
@@ -59,7 +57,7 @@ export function ShapeSection({ nodes }: { nodes: CrakenNode[] }) {
       )}
       {vector && info?.seeded && (
         <div className="shp-actions">
-          <button className="btn sm" onClick={() => useProject.getState().commit('Shuffle shape', (d) => ids.forEach((id) => d.nodes[id] && (d.nodes[id].props.seed = newSeed())))}>
+          <button className="btn sm" onClick={() => shuffleShapes(ids)}>
             <Dices size={13} /> Shuffle
           </button>
           <span className="hint">Each shuffle cuts a new outline.</span>
@@ -72,14 +70,7 @@ export function ShapeSection({ nodes }: { nodes: CrakenNode[] }) {
 
 /** Insert panel: drop a decorative shape onto the page in the site's accent colour. */
 export function ShapeLibrary({ accent }: { accent: string }) {
-  const add = (k: VectorShape) => {
-    const square = k !== 'squiggle' && k !== 'arch'
-    addNode('shape', {
-      name: SHAPE_INFO[k].label,
-      props: { shape: k, ...(k === 'blob' ? { seed: newSeed() } : {}) },
-      style: { fill: accent, w: k === 'squiggle' ? 320 : 240, h: square ? 240 : k === 'arch' ? 300 : 72, radius: 0 },
-    })
-  }
+  const add = (k: VectorShape) => insertShape(k, accent)
   return (
     <div className="shp-lib" role="group" aria-label="Decorative shapes">
       {VECTOR_SHAPES.map((k) => (

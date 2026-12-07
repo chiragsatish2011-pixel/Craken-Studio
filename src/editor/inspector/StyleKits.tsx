@@ -1,8 +1,7 @@
 import { useEffect } from 'react'
 import { ensureFont } from '../../lib/fonts'
 import { THEMES, currentTheme, type Theme } from '../../model/blocks'
-import { restyleProject } from '../../model/restyle'
-import type { Project } from '../../model/types'
+import { applyStyleKit } from '../../store/designOps'
 import { useProject } from '../../store/project'
 import { Section } from '../controls/controls'
 import { toast } from '../toast'
@@ -19,8 +18,7 @@ export function StyleKits() {
 
   const apply = (to: Theme) => {
     if (to.name === now.name) return
-    let changed = 0
-    useProject.getState().commit(`Style kit: ${to.name}`, (d) => void (changed = restyleProject(d as Project, now, to)))
+    const changed = applyStyleKit(to)
     toast(changed ? `Restyled ${changed} layers to ${to.name}. Undo puts it back.` : `${to.name} applied`, 'ok')
   }
 

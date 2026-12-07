@@ -20,6 +20,9 @@ import {
 import { flushSave, useProject } from '../store/project'
 import { createComponents, detachSelection, goToMain, resetInstances } from '../store/componentOps'
 import { instanceRootOf } from '../model/components'
+import { THEMES, currentTheme } from '../model/blocks'
+import { SHAPE_INFO, VECTOR_SHAPES, isVectorNode } from '../model/shapes'
+import { applyStyleKit, insertShape, shuffleShapes } from '../store/designOps'
 import { useUI, type Tool } from '../store/ui'
 import { toast } from './toast'
 
@@ -103,6 +106,24 @@ export function staticCommands(): Command[] {
       run: () => editable().forEach((id) => setLocked(id, !doc().nodes[id].locked)),
     },
     { id: 'arrange.hide', label: 'Show / hide', group: 'Arrange', when: () => editable().length > 0, run: () => editable().forEach(toggleHidden) },
+    {
+      id: 'shape.shuffle',
+      label: 'Shuffle shape outline',
+      group: 'Arrange',
+      when: () => ui().selection.some((id) => { const n = doc().nodes[id]; return !!n && isVectorNode(n) && !!SHAPE_INFO[n.props.shape as keyof typeof SHAPE_INFO]?.seeded }),
+      run: () => shuffleShapes(ui().selection),
+    },
+    ...VECTOR_SHAPES.map((k): Command => ({ id: `shape.add.${k}`, label: `Add shape: ${SHAPE_INFO[k].label}`, group: 'Page', run: () => insertShape(k) })),
+    ...Object.values(THEMES).map((t): Command => ({
+      id: `site.kit.${t.name.toLowerCase()}`,
+      label: `Style kit: ${t.name}`,
+      group: 'Site',
+      when: () => currentTheme(doc()).name !== t.name,
+      run: () => {
+        const n = applyStyleKit(t)
+        toast(n ? `Restyled ${n} layers to ${t.name}. Undo puts it back.` : `${t.name} applied`, 'ok')
+      },
+    })),
 
     { id: 'workspace.updates', label: 'Check for updates…', group: 'Workspace', run: () => useUpdates.getState().set({ dialogOpen: true }) },
     { id: 'view.fit', label: 'Zoom to fit', group: 'View', keys: 'Shift+1', run: () => window.dispatchEvent(new Event('craken:fit')) },
