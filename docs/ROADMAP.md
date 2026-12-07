@@ -50,6 +50,7 @@ Status key: **Shipped** means verified in a real browser and survives export. **
 | Presets, timeline, curve editor, text split + stagger | Shipped | Own MIT runtime, no GSAP |
 | Save an animation as a personal preset | Shipped | |
 | Multiple independent animations per element | Shipped | |
+| Pointer and scroll interactions: tilt, magnetic, depth, look-at, spotlight, lift, press, drag, ripple, scroll depth, scroll skew | Shipped | Same runtime in Preview and export; under reduced motion only press, drag and ripple run |
 | Keyframe marquee, copy/paste keys, loop region, speed graph | Planned | |
 | Export / import motion presets as files | Planned | |
 
@@ -59,7 +60,7 @@ Status key: **Shipped** means verified in a real browser and survives export. **
 | --- | --- | --- |
 | three.js scenes, GLB/glTF import | Shipped | |
 | Scene hierarchy, material layers, light rigs, cameras | Planned | |
-| Trigger → action interactions in the inspector | Partial | Links and motion triggers today |
+| Trigger → action interactions in the inspector | Partial | Links, motion triggers and pointer/scroll interactions today; no variables, overlays or conditions yet |
 | Logic Studio (visual nodes), forms backend, CMS | Planned | Never shown as working until it works |
 
 ## 5. Production and ecosystem
@@ -67,7 +68,8 @@ Status key: **Shipped** means verified in a real browser and survives export. **
 | Feature | Status | Notes |
 | --- | --- | --- |
 | Static export (ZIP), publish to Vercel, Netlify, GitHub Pages | Shipped | Tokens never written into exports |
-| Pre-publish audit (links, alt text, contrast, overflow, sizes) | Planned | Blocking vs advisory issues kept separate |
+| Pre-publish audit: Check tab (accessibility, search, links, weight) | Shipped | WCAG 2.2 contrast on flat fills, names, headings, language; titles and descriptions; unsafe, placeholder and dead links; heavy media. One-click fixes where there is one right answer. Advisory: never blocks publishing |
+| Audit of the rendered page (text on photos and gradients, focus order, real Core Web Vitals, layout overflow) | Planned | Needs the published page in a browser; not guessed from the document |
 | Documented project format + schema migrations | Partial | `version` field and `migrate()` exist; spec not written. Backup before migrating and newer-format refusal are shipped |
 | Extension host: manifest, permissions, sandboxed iframe on its own origin | Planned | Plugins act only through the command/ops API |
 | Web app updates: release feed, Settings → Updates, safe reload, version history | Shipped | See docs/UPDATES.md. Never reloads during a save, a publish or source work |
@@ -97,6 +99,23 @@ Open a project folder you already have, run it locally, click an element, and ed
 | Desktop shell (Electron or Tauri) with a folder picker | Planned | The engine is built to be embedded unchanged |
 | Add Craken motion and 3D to imported projects | Planned | Will use the Craken MIT runtime, not GSAP |
 | Import from a URL (visual reference only) | Planned | Will never claim to recover a site's source |
+
+## Studios and where Craken stands
+
+Craken aims to beat Figma, Framer and Spline at *shipping* an expressive website, not to clone each of them. Honest status against that goal:
+
+| Studio | Today | Biggest gaps |
+| --- | --- | --- |
+| Design | Freeform canvas, frames, text, shapes, images, effects, breakpoints | Components and variants, design tokens, vector pen and boolean ops, Figma-grade auto layout |
+| Motion | Presets, keyframes, curves, text effects, scroll, interactions | Sequences across elements, keyframe marquee, preset files |
+| 3D | three.js primitives and GLB, materials, pointer and scroll behaviours | Scene hierarchy, lights and cameras, states and events |
+| Quality | Check tab with one-click fixes | Rendered-page audit (see above) |
+| Logic | Links and triggers | Variables, conditions, overlays, forms. Not shown until it works |
+| Content | Pages | CMS collections and templates |
+| Publish | ZIP, Vercel, Netlify, GitHub Pages under your own account | More adapters |
+| Engineering (data, backend, workflows) | Not started | Will connect to services you own (for example your Supabase project or your webhook); Craken does not host them |
+
+**Free and yours.** Everything in Craken runs on your device. Paid services are always yours: you connect your own Vercel, Netlify or GitHub account, and later your own database, form endpoint or API keys. Craken never resells hosting or holds your keys on a server. Engines whose licence forbids embedding (for example n8n's Sustainable Use Licence) are integrated by connecting to your instance, not bundled.
 
 ## The component contract (design target)
 

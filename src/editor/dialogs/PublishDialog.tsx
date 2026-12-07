@@ -9,6 +9,7 @@ import { saveProject } from '../../store/idb'
 import { useUI } from '../../store/ui'
 import { addBlocker } from '../../updates/store'
 import { toast } from '../toast'
+import { PublishCheck } from '../../quality/QualityPanel'
 import './dialogs.css'
 
 type Tab = 'download' | Provider
@@ -125,6 +126,7 @@ export function PublishDialog() {
             </button>
           ))}
         </div>
+        <PublishCheck onOpen={close} />
 
         {tab === 'download' ? (
           <div className="dlg-body">

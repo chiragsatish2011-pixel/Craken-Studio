@@ -1,0 +1,238 @@
+/* Quality Studio: one warm amber for "should fix", the app's danger red for "must fix" */
+.qa {
+  --q-block: var(--danger);
+  --q-warn: #e0a032;
+  --q-tip: var(--text-3);
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 12px 12px 24px;
+}
+.qa-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%), var(--ink-2);
+  box-shadow: var(--edge-hi), 0 0 0 1px var(--line);
+}
+.qa-head > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.qa-head b {
+  font-weight: 600;
+}
+.qa-head span {
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.qa-ring {
+  flex: none;
+}
+.qa-ring circle {
+  fill: none;
+  stroke: var(--ink-4);
+  stroke-width: 4;
+}
+.qa-ring .qa-ring-on {
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 20px 20px;
+  transition: stroke-dashoffset 500ms var(--ease-out);
+}
+.qa-ring.is-good .qa-ring-on {
+  stroke: var(--ok);
+}
+.qa-ring.is-fair .qa-ring-on {
+  stroke: var(--q-warn, #e0a032);
+}
+.qa-ring.is-poor .qa-ring-on {
+  stroke: var(--danger);
+}
+.qa-ring text {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.qa-cats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.qa-cat {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 2px 6px;
+  border-radius: 10px;
+  color: var(--text-3);
+  font-size: 10.5px;
+  transition: background-color 140ms, color 140ms, box-shadow 140ms;
+}
+.qa-cat:hover {
+  background: var(--ink-2);
+  color: var(--text-2);
+}
+.qa-cat[aria-selected='true'] {
+  background: var(--ink-2);
+  box-shadow: 0 0 0 1px var(--line-2);
+  color: var(--text);
+}
+
+.qa-fixall {
+  justify-content: center;
+  gap: 6px;
+}
+
+.qa-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qa-issue {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--ink-2);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.qa-issue.is-blocker {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--q-block) 35%, var(--line)), inset 3px 0 0 var(--q-block);
+}
+.qa-sev {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+}
+.is-blocker .qa-sev {
+  background: color-mix(in srgb, var(--q-block) 16%, transparent);
+  color: var(--q-block);
+}
+.is-warning .qa-sev {
+  background: color-mix(in srgb, var(--q-warn) 16%, transparent);
+  color: var(--q-warn);
+}
+.is-tip .qa-sev {
+  background: var(--ink-3);
+  color: var(--q-tip);
+}
+.qa-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.qa-text b {
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.qa-text p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.qa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.qa-actions .btn.sm {
+  height: 24px;
+  padding: 0 8px;
+  gap: 4px;
+  font-size: 11px;
+}
+.qa-cat-tag {
+  margin-left: auto;
+  color: var(--text-3);
+  font-size: 10px;
+}
+
+.qa-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 16px;
+  border-radius: 12px;
+  background: var(--ink-2);
+  color: var(--text-3);
+  font-size: 11.5px;
+  text-align: center;
+}
+.qa-empty svg {
+  color: var(--ok);
+}
+.qa-empty b {
+  color: var(--text);
+  font-size: 13px;
+}
+.qa-foot {
+  margin: 4px 2px 0;
+}
+
+.lp-tab-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-ring .qa-ring-on {
+    transition: none;
+  }
+}
+
+/* summary strip in the Publish dialog */
+.qa-pub {
+  --q-warn: #e0a032;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 20px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--q-warn) 9%, var(--ink-2));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--q-warn) 28%, var(--line));
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.qa-pub.is-blocker {
+  background: color-mix(in srgb, var(--danger) 9%, var(--ink-2));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 30%, var(--line));
+}
+.qa-pub.is-clear {
+  background: var(--ink-2);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.qa-pub > span {
+  flex: 1;
+}
+.qa-pub .btn.sm {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11.5px;
+}

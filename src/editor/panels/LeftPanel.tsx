@@ -22,6 +22,7 @@ import {
   Check,
   Rows3,
   Shapes,
+  ShieldCheck,
 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { fmtBytes, importFiles, pickFiles } from '../../lib/assets'
@@ -34,6 +35,7 @@ import { useUI, type LeftTab } from '../../store/ui'
 import { toast } from '../toast'
 import { LivePreview } from '../LivePreview'
 import { referencedAssets } from '../../export/exportSite'
+import { QualityPanel, useBlockerCount } from '../../quality/QualityPanel'
 import './panels.css'
 
 const TYPE_ICON: Record<NodeType, ReactNode> = {
@@ -49,10 +51,12 @@ const TYPE_ICON: Record<NodeType, ReactNode> = {
 export function LeftPanel() {
   const tab = useUI((s) => s.leftTab)
   const set = useUI((s) => s.set)
+  const blockers = useBlockerCount()
   const tabs: { id: LeftTab; label: string; icon: ReactNode }[] = [
     { id: 'layers', label: 'Layers', icon: <Layers size={14} /> },
     { id: 'insert', label: 'Insert', icon: <Plus size={14} /> },
     { id: 'assets', label: 'Assets', icon: <ImageIcon size={14} /> },
+    { id: 'check', label: 'Check', icon: <ShieldCheck size={14} /> },
     { id: 'learn', label: 'Learn', icon: <GraduationCap size={14} /> },
   ]
   return (
@@ -62,6 +66,7 @@ export function LeftPanel() {
           <button key={t.id} role="tab" aria-selected={tab === t.id} title={t.label} onClick={() => set({ leftTab: t.id })}>
             {t.icon}
             <span>{t.label}</span>
+            {t.id === 'check' && blockers > 0 && <span className="lp-tab-badge" aria-label={`${blockers} to fix`}>{blockers}</span>}
           </button>
         ))}
       </div>
@@ -74,6 +79,7 @@ export function LeftPanel() {
         )}
         {tab === 'insert' && <InsertPanel />}
         {tab === 'assets' && <AssetsPanel />}
+        {tab === 'check' && <QualityPanel />}
         {tab === 'learn' && <LearnPanel />}
       </div>
     </aside>

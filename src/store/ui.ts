@@ -3,7 +3,7 @@ import type { Breakpoint } from '../model/types'
 import type { Measure } from '../editor/canvas/snapping'
 
 export type Tool = 'move' | 'hand' | 'frame' | 'text' | 'rect' | 'ellipse' | 'image' | 'button' | 'scene3d'
-export type LeftTab = 'layers' | 'insert' | 'assets' | 'learn'
+export type LeftTab = 'layers' | 'insert' | 'assets' | 'check' | 'learn'
 export type RightTab = 'design' | 'motion' | 'page'
 
 interface UIState {
