@@ -80,7 +80,18 @@ function toFailure(e: unknown): BridgeFailure {
  * (a bad checksum or signature); any other Error is recorded as 'download'.
  */
 export function classifyFailure(f: BridgeFailure): Error {
-  // TODO(human): return a VerificationError when the failure means the artifact failed verification.
-  void VerificationError
-  return new Error(f.message)
+  if (f.code) return VERIFICATION_CODES.has(f.code) ? new VerificationError(f.message) : new Error(f.message)
+  // No code: the Tauri updater. Match the texts of minisign-verify and the updater's own signature errors.
+  // Anything unrecognised stays a download failure: retrying is harmless, a false alarm about tampering is not.
+  return TAURI_VERIFICATION.test(f.message) ? new VerificationError(f.message) : new Error(f.message)
 }
+
+/** electron-updater 6.8.11 codes, both measured in the PoC. */
+const VERIFICATION_CODES = new Set(['ERR_CHECKSUM_MISMATCH', 'ERR_UPDATER_INVALID_SIGNATURE'])
+
+/**
+ * Texts from minisign-verify 0.3 ("The signature verification failed", "…created with a different key…",
+ * "Unexpected signature algorithm", "Invalid encoding in minisign data") and tauri-plugin-updater 2.14
+ * ("The update was signed for version…", "…does not specify the version it was signed for…", "The signature … could not be decoded").
+ */
+const TAURI_VERIFICATION = /signature|signed for version|minisign/i
