@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { motionEntries, renderPageHTML } from '../export/exportSite'
+import { interactionEntries, motionEntries, renderPageHTML } from '../export/exportSite'
 import type { Page, Project } from '../model/types'
+import { mountInteractions } from '../runtime/interactions'
 import { CrakenRuntime } from '../runtime/runtime'
 
 /**
@@ -37,12 +38,14 @@ export function LivePreview({
   const frame = useRef<HTMLIFrameElement>(null)
   const html = useMemo(() => renderPageHTML(project, page, { prefix: '', hasMotion: false, hasScene: false }).replace('</head>', `<style>${PREVIEW_CSS}</style></head>`), [project, page])
   const entries = useMemo(() => motionEntries(project, page), [project, page])
+  const ixEntries = useMemo(() => (interactive ? interactionEntries(project, page) : []), [interactive, project, page])
 
   useEffect(() => {
     const f = frame.current
     if (!f || !playing) return
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     let runtime: CrakenRuntime | null = null
+    let unmountIx = () => {}
     let raf = 0
     let cancelled = false
 
@@ -50,6 +53,8 @@ export function LivePreview({
       const doc = f.contentDocument
       if (!doc || cancelled) return
       runtime?.destroy()
+      unmountIx()
+      unmountIx = mountInteractions(doc, ixEntries, { reducedMotion: reduced })
       runtime = new CrakenRuntime(doc, entries, { mode: 'live', reducedMotion: reduced })
       if (!autoScroll || reduced) return
       const el = doc.scrollingElement ?? doc.documentElement
@@ -70,11 +75,12 @@ export function LivePreview({
       cancelAnimationFrame(raf)
       f.removeEventListener('load', start)
       runtime?.destroy()
+      unmountIx()
       // back to the resting first screen
       const el = f.contentDocument?.scrollingElement
       if (el) el.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
     }
-  }, [playing, html, entries, autoScroll])
+  }, [playing, html, entries, ixEntries, autoScroll])
 
   return (
     <span className="live-preview" style={{ aspectRatio: `${width} / ${height}` }}>

@@ -1,5 +1,6 @@
 import { slugify } from '../lib/id'
 import type { Page, Project } from '../model/types'
+import type { InteractionEntry } from '../runtime/interactions'
 import type { RuntimeEntry } from '../runtime/runtime'
 import { compileSiteCSS, googleFontsLinks, pageNodes, usedFonts } from './css'
 import { esc, renderNodeHTML } from './html'
@@ -64,6 +65,17 @@ export function motionEntries(project: Project, page: Page): RuntimeEntry[] {
     .map((n) => ({ id: n.id, anims: n.animations.filter((a) => a.enabled && a.tracks.length) }))
 }
 
+export function interactionEntries(project: Project, page: Page): InteractionEntry[] {
+  return pageNodes(project, page)
+    .filter((n) => n.props.interactions?.length)
+    .map((n) => ({ id: n.id, ix: n.props.interactions! }))
+}
+
+/** Does the page need the runtime script: keyframe motion or pointer interactions. */
+export function pageHasMotion(project: Project, page: Page): boolean {
+  return pageNodes(project, page).some((n) => n.animations.some((a) => a.enabled && a.tracks.length) || !!n.props.interactions?.length)
+}
+
 export function renderPageHTML(project: Project, page: Page, opts: { prefix: string; hasMotion: boolean; hasScene: boolean }): string {
   const { prefix } = opts
   const resolve = (src: string | undefined) => {
@@ -107,6 +119,7 @@ export function renderPageHTML(project: Project, page: Page, opts: { prefix: str
 
   const tail = [
     opts.hasMotion && `<script type="application/json" id="ck-motion">${scriptJSON(motionEntries(project, page))}</script>`,
+    opts.hasMotion && `<script type="application/json" id="ck-ix">${scriptJSON(interactionEntries(project, page))}</script>`,
     opts.hasMotion && `<script src="${prefix}assets/craken.js" defer></script>`,
     opts.hasScene && `<script type="module" src="${prefix}assets/craken-scene.js"></script>`,
   ]
@@ -137,7 +150,7 @@ export function exportSite(project: Project, assets: ExportAssets): SiteFiles {
 
   for (const page of project.pages) {
     const nodes = pageNodes(project, page)
-    const hasMotion = nodes.some((n) => n.animations.some((a) => a.enabled && a.tracks.length))
+    const hasMotion = pageHasMotion(project, page)
     const hasScene = nodes.some((n) => n.type === 'scene3d')
     anyMotion ||= hasMotion
     anyScene ||= hasScene
@@ -154,7 +167,7 @@ export function exportSite(project: Project, assets: ExportAssets): SiteFiles {
       '404.html',
       renderPageHTML(project, home, {
         prefix: '/',
-        hasMotion: nodes.some((n) => n.animations.some((a) => a.enabled && a.tracks.length)),
+        hasMotion: pageHasMotion(project, home),
         hasScene: nodes.some((n) => n.type === 'scene3d'),
       }),
     )

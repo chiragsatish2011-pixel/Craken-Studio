@@ -27,6 +27,7 @@ import { useBind } from './bind'
 import { ContentSection } from './ContentSection'
 import { SceneSection } from './SceneSection'
 import { EffectsSection } from './EffectsSection'
+import { InteractionsSection } from './InteractionsSection'
 
 const SHADOWS = [
   { value: '', label: 'None' },
@@ -303,6 +304,7 @@ export function DesignTab({ ids }: { ids: string[] }) {
       )}
 
       {!isRoot(doc, node.id) && <EffectsSection nodes={b.nodes} />}
+      {!isRoot(doc, node.id) && <InteractionsSection nodes={b.nodes} />}
 
       {single && (node.type === 'frame' || node.type === 'text') && !isRoot(doc, node.id) && (
         <Section title="Semantics" id="semantics" defaultOpen={false}>

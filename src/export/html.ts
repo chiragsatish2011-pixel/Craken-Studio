@@ -46,7 +46,7 @@ export function safeSrc(src: string | undefined): string {
 export function elementSpec(project: Project, node: CrakenNode): ElementSpec {
   const className = `ck n-${node.id}`
   const attrs: Record<string, string> = {}
-  if (node.animations.some((a) => a.enabled)) attrs['data-ck'] = node.id
+  if (node.animations.some((a) => a.enabled) || node.props.interactions?.length) attrs['data-ck'] = node.id
   switch (node.type) {
     case 'frame':
       return {

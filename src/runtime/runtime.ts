@@ -363,6 +363,8 @@ function readBase(el: HTMLElement): Target['base'] {
 function applyCSS(tg: Target, v: Values) {
   const css = toCSS(v, tg.base)
   const s = tg.el.style
+  // pointer interactions own var(--ck-ix); keep it when keyframes need transform too
+  if (css.transform && tg.el.hasAttribute('data-ck-ix')) css.transform = `var(--ck-ix,) ${css.transform}`
   for (const k of ANIM_PROPS) {
     const val = css[k]
     if (s[k] !== val) s[k] = val

@@ -1,3 +1,4 @@
+import { mountInteractions, type InteractionEntry } from './interactions'
 import { CrakenRuntime, type RuntimeEntry } from './runtime'
 
 /** Entry for exported sites: boots motion from the page's embedded animation document. */
@@ -14,6 +15,13 @@ function boot() {
     return
   }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  // interactions first: they mark their elements, which the keyframe runtime reads
+  try {
+    const ix: InteractionEntry[] = JSON.parse(document.getElementById('ck-ix')?.textContent || '[]')
+    mountInteractions(document, ix, { reducedMotion: reduced })
+  } catch {
+    // a malformed interaction document must not stop the keyframe motion
+  }
   ;(window as unknown as { craken: CrakenRuntime }).craken = new CrakenRuntime(document, entries, { mode: 'live', reducedMotion: reduced })
 }
 

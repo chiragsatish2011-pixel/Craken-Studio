@@ -1,4 +1,5 @@
 import type { Effect } from './effects'
+import type { Interaction } from './interactions'
 /**
  * Craken document model — the single source of truth.
  *
@@ -116,6 +117,8 @@ export interface NodeProps {
   ariaLabel?: string
   /** a visual effect such as shimmering type or an aurora backdrop (see model/effects.ts) */
   effect?: Effect
+  /** pointer and scroll behaviour: tilt, magnetic, parallax… (see model/interactions.ts) */
+  interactions?: Interaction[]
 }
 
 export interface CrakenNode {
