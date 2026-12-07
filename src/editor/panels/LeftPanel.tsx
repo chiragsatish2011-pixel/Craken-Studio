@@ -22,6 +22,7 @@ import {
   Check,
   Rows3,
   Shapes,
+  Sparkle,
   ShieldCheck,
   Component as ComponentIcon,
   Diamond,
@@ -41,6 +42,7 @@ import { QualityPanel, useBlockerCount } from '../../quality/QualityPanel'
 import { componentSets } from '../../model/components'
 import { insertInstance } from '../../store/componentOps'
 import '../inspector/components.css'
+import { ShapeLibrary } from '../inspector/ShapeSection'
 import './panels.css'
 import { ask, askText } from '../../lib/ask'
 
@@ -317,6 +319,10 @@ function InsertPanel() {
           </button>
         ))}
       </div>
+      <h3 className="lp-h">
+        <Sparkle size={13} /> Decorative shapes
+      </h3>
+      <ShapeLibrary accent={theme.accent} />
       <ComponentLibrary />
       <h3 className="lp-h">
         <LayoutTemplate size={13} /> Sections

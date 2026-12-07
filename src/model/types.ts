@@ -75,7 +75,7 @@ export interface Style {
 
 export type StyleOverrides = Partial<Style>
 
-export type ShapeKind = 'rect' | 'ellipse' | 'line'
+export type ShapeKind = 'rect' | 'ellipse' | 'line' | 'blob' | 'burst' | 'arch' | 'flower' | 'squiggle' | 'star'
 
 export interface Scene3DProps {
   source: 'primitive' | 'model'
@@ -111,6 +111,12 @@ export interface NodeProps {
   src?: string // url or asset:<id>
   alt?: string
   shape?: ShapeKind
+  /** vector shapes: lobes, rays, petals, waves or points (see model/shapes.ts) */
+  points?: number
+  /** vector shapes: the seed that picks one blob outline */
+  seed?: number
+  /** squiggle: line weight in px */
+  weight?: number
   scene?: Scene3DProps
   autoplay?: boolean
   loop?: boolean

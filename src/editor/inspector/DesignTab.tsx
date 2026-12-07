@@ -29,6 +29,7 @@ import { SceneSection } from './SceneSection'
 import { EffectsSection } from './EffectsSection'
 import { InteractionsSection } from './InteractionsSection'
 import { ComponentSection } from './ComponentSection'
+import { ShapeSection } from './ShapeSection'
 import './components.css'
 
 const SHADOWS = [
@@ -257,6 +258,7 @@ export function DesignTab({ ids }: { ids: string[] }) {
       )}
 
       {single && node.type === 'scene3d' && <SceneSection node={node} />}
+      {types.size === 1 && types.has('shape') && <ShapeSection nodes={b.nodes} />}
 
       {!isRoot(doc, node.id) && (
         <Section title="Appearance" id="appearance">

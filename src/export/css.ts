@@ -1,4 +1,5 @@
 import { resolveStyle } from '../model/factory'
+import { isVectorNode } from '../model/shapes'
 import { EFFECT_KEYFRAMES, effectCSS, usesEffectKeyframes } from '../model/effects'
 import { fontHref, SYSTEM } from '../lib/fonts'
 import { BREAKPOINTS, type Breakpoint, type CrakenNode, type Page, type Project, type Style } from '../model/types'
@@ -110,8 +111,12 @@ export function nodeDecls(project: Project, node: CrakenNode, bp: Breakpoint): D
   if (s.opacity !== 1) d.opacity = String(round(s.opacity, 3))
 
   // ---- appearance
-  if (s.fill && s.fill !== 'transparent') d.background = s.fill
-  if (node.type === 'shape' && node.props.shape === 'ellipse') d['border-radius'] = '50%'
+  // a vector shape paints its outline in currentColor, so its fill becomes the colour, not a box background
+  const vector = isVectorNode(node)
+  if (s.fill && s.fill !== 'transparent') d[vector ? 'color' : 'background'] = s.fill
+  if (vector) {
+    // the outline is the shape: no corner radius
+  } else if (node.type === 'shape' && node.props.shape === 'ellipse') d['border-radius'] = '50%'
   else if (s.radius) d['border-radius'] = px(s.radius)
   if (s.borderWidth) d.border = `${px(s.borderWidth)} ${s.borderStyle} ${s.borderColor}`
   if (s.shadow) d['box-shadow'] = s.shadow
@@ -221,6 +226,7 @@ img,video,canvas{display:block}
 :where(a.ck,.ck [tabindex]):focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .ck-inner{position:relative;width:100%;max-width:${BREAKPOINTS.desktop.width}px;height:100%;margin:0 auto}
 .ck-media{width:100%;height:100%;object-fit:var(--ck-fit,cover);border-radius:inherit}
+.ck-shape{display:block;width:100%;height:100%;overflow:visible}
 .ck-scene{position:relative}
 .ck-scene-fallback{position:absolute;inset:0;display:grid;place-items:center;font:500 13px/1.4 system-ui,sans-serif;opacity:.5}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}`

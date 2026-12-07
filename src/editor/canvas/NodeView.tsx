@@ -1,6 +1,7 @@
 import { createElement, memo, useEffect, useLayoutEffect, useRef } from 'react'
 import { resolveStyle } from '../../model/factory'
 import { elementSpec, textToHTML } from '../../export/html'
+import { shapeSVG } from '../../model/shapes'
 import { useProject } from '../../store/project'
 import { useUI } from '../../store/ui'
 import { setProps } from '../../store/ops'
@@ -43,6 +44,9 @@ export const NodeView = memo(function NodeView({ id }: { id: string }) {
       return createElement(spec.tag, props, <VideoContent node={node} />)
     case 'scene':
       return createElement(spec.tag, props, <SceneContent node={node} />)
+    case 'svg':
+      // markup built from numbers only (model/shapes.ts), never from user text
+      return createElement(spec.tag, { ...props, dangerouslySetInnerHTML: { __html: shapeSVG(node) } })
     default:
       return createElement(spec.tag, props)
   }

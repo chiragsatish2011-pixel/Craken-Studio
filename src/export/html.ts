@@ -1,5 +1,6 @@
 import type { CrakenNode, Project } from '../model/types'
 import { hasInner, isRootNode } from './css'
+import { isVectorNode, shapeSVG } from '../model/shapes'
 
 /**
  * Element structure for a node — consumed by BOTH the static exporter below
@@ -9,7 +10,7 @@ export interface ElementSpec {
   tag: string
   className: string
   attrs: Record<string, string>
-  content: 'children' | 'text' | 'image' | 'video' | 'scene' | 'none'
+  content: 'children' | 'text' | 'image' | 'video' | 'scene' | 'svg' | 'none'
   inner: boolean // wrap children in .ck-inner
 }
 
@@ -77,7 +78,7 @@ export function elementSpec(project: Project, node: CrakenNode): ElementSpec {
       return { tag: 'div', className: className + ' ck-scene', attrs, content: 'scene', inner: false }
     case 'shape':
       attrs['aria-hidden'] = 'true'
-      return { tag: 'div', className, attrs, content: 'none', inner: false }
+      return { tag: 'div', className, attrs, content: isVectorNode(node) ? 'svg' : 'none', inner: false }
   }
 }
 
@@ -118,6 +119,9 @@ export function renderNodeHTML(project: Project, id: string, resolve: AssetResol
       inner = src ? `<video class="ck-media" src="${esc(src)}" ${flags}></video>` : ''
       break
     }
+    case 'svg':
+      inner = shapeSVG(node)
+      break
     case 'scene': {
       const scene = node.props.scene
       if (scene) {
