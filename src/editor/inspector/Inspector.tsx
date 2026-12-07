@@ -5,6 +5,7 @@ import { DesignTab } from './DesignTab'
 import { MotionTab } from './MotionTab'
 import { PageSettings } from './PageSettings'
 import { isRoot } from '../../model/tree'
+import { PanelBoundary } from '../../lib/PanelBoundary'
 import './inspector.css'
 
 export function Inspector() {
@@ -41,10 +42,12 @@ export function Inspector() {
         )}
       </div>
       <div className="insp-body">
+        <PanelBoundary name="The inspector" resetKey={`${tab}:${ids.join()}`}>
         {!hasSel && <PageSettings />}
         {hasSel && tab === 'design' && <DesignTab ids={ids} />}
         {hasSel && tab === 'motion' && node && <MotionTab node={node} />}
         {hasSel && tab === 'motion' && !node && <p className="hint pad">Select a single element to animate it.</p>}
+        </PanelBoundary>
       </div>
     </aside>
   )
