@@ -63,3 +63,29 @@ describe('meadow kit', () => {
     expect(cta.style.color).toBe(THEMES.bloom.accentText)
   })
 })
+
+describe('auto-arrange for illustration-led pages', async () => {
+  const { autoArrangeSection } = await import('../src/model/responsive')
+  it('keeps the floating pill nav full width with its call to action on a phone', () => {
+    const p = projectFromTemplate(TEMPLATES.find((t) => t.id === 'meadow')!)
+    const pill = Object.values(p.nodes).find((n) => n.name === 'Pill')!
+    const o = autoArrangeSection(p, pill.parent!, 'mobile')
+    expect(o[pill.id].w).toBe(390 - 48)
+    const buttons = pill.children.map((c) => p.nodes[c]).filter((n) => n.type === 'button')
+    const shown = buttons.filter((b) => !o[b.id]?.hidden)
+    expect(shown.map((b) => b.props.text)).toEqual(['Say hello'])
+    const cta = o[shown[0].id]
+    expect((cta.x ?? 0) + (cta.w ?? shown[0].style.w)).toBeLessThanOrEqual(390 - 48)
+  })
+
+  it('lets decorative shapes peek in from the edges instead of taking a row', () => {
+    const p = projectFromTemplate(TEMPLATES.find((t) => t.id === 'meadow')!)
+    const hero = Object.values(p.nodes).find((n) => n.name === 'Hero')!
+    const o = autoArrangeSection(p, hero.id, 'mobile')
+    for (const id of hero.children.filter((c) => p.nodes[c].type === 'shape')) {
+      const s = o[id]
+      const visible = s.x! < 0 ? s.x! + s.w! : 390 - s.x!
+      expect(visible).toBeLessThanOrEqual(30)
+    }
+  })
+})

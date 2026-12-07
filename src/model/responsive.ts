@@ -26,7 +26,8 @@ export function scaleFont(size: number, bp: 'tablet' | 'mobile'): number {
 function estimateTextHeight(n: CrakenNode, width: number, fontSize: number): number {
   const text = n.props.text ?? ''
   const lh = n.style.lineHeight * fontSize
-  const charW = fontSize * 0.56
+  // tracking is in em, so tight display type packs more characters into a line
+  const charW = fontSize * Math.max(0.3, 0.56 + (n.style.letterSpacing || 0))
   const lines = text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil((line.length * charW) / Math.max(40, width))), 0)
   return Math.ceil(lines * lh)
 }
@@ -42,20 +43,16 @@ export function autoArrangeSection(p: Project, sectionId: string, bp: 'tablet' |
 
   // bar layout for short sections
   if (section.style.h <= 140 && kids.length > 0) {
-    const sorted = [...kids].sort((a, b) => a.style.x - b.style.x)
-    sorted.forEach((n, i) => {
-      const o: StyleOverrides = {}
-      const first = i === 0
-      const last = i === sorted.length - 1
-      if (bp === 'mobile' && !first && !last) o.hidden = true
-      else if (first) o.x = m
-      else if (last) o.x = W - m - Math.min(n.style.w, avail / 2)
-      else o.x = Math.round((n.style.x / 1440) * W)
-      if (last && n.style.w > avail / 2) o.w = Math.round(avail / 2)
-      if (n.type === 'text' || n.type === 'button') o.fontSize = Math.min(n.style.fontSize, bp === 'mobile' ? 15 : n.style.fontSize)
-      out[n.id] = o
-    })
-    return out
+    // a single wrapper (a floating pill nav, say) spans the width and its own items become the bar
+    const only = kids.length === 1 && kids[0].type === 'frame' && kids[0].children.length > 0 ? kids[0] : null
+    if (only) {
+      out[only.id] = { x: m, w: avail }
+      const inner = only.children.map((c) => p.nodes[c]).filter((n): n is CrakenNode => !!n && !n.style.hidden)
+      const pad = Math.max(8, Math.min(...inner.map((n) => n.style.x)))
+      Object.assign(out, barLayout(inner, only.style.w, avail, pad, bp))
+      return out
+    }
+    return Object.assign(out, barLayout(kids, 1440, W, m, bp))
   }
 
   // decorative shapes are accents, not content: they float over the column instead of taking a row
@@ -114,6 +111,8 @@ export function autoArrangeSection(p: Project, sectionId: string, bp: 'tablet' |
   const H = Math.max(bp === 'mobile' ? 240 : 320, Math.round(y + (bp === 'mobile' ? 48 : 72)))
   out[section.id] = { h: H }
   const k = bp === 'mobile' ? 0.42 : 0.62
+  // how much of an accent shows: enough to read as a sticker, never far into the content
+  const peek = (w: number) => Math.round(Math.min(w * 0.6, m + 6))
   for (const n of decor) {
     const w = Math.round(n.style.w * k)
     const h = Math.round(n.style.h * k)
@@ -121,8 +120,50 @@ export function autoArrangeSection(p: Project, sectionId: string, bp: 'tablet' |
       w,
       h,
       // hug the nearer edge and bleed a little past it, so the text column stays clear
-      x: Math.round(n.style.x + n.style.w / 2 < 720 ? -w * 0.28 : W - w * 0.72),
+      x: Math.round(n.style.x + n.style.w / 2 < 720 ? peek(w) - w : W - peek(w)),
       y: Math.round(Math.min(Math.max(0, (n.style.y / Math.max(1, section.style.h)) * H), H - h)),
+    }
+  }
+  return out
+}
+
+/**
+ * A row of items, such as a navigation bar, re-fitted to a narrower width. Items in the left
+ * half of the desktop design stay together on the left (a logo and its mark); items in the
+ * right half are packed against the right edge with their original gaps. When they do not
+ * fit, the right group keeps only its last item (usually the call to action) on a phone,
+ * and as many trailing items as fit on a tablet.
+ */
+function barLayout(items: CrakenNode[], fromW: number, W: number, pad: number, bp: 'tablet' | 'mobile'): Record<string, StyleOverrides> {
+  const out: Record<string, StyleOverrides> = {}
+  const sorted = [...items].sort((a, b) => a.style.x - b.style.x)
+  const left = sorted.filter((n) => n.style.x + n.style.w / 2 < fromW / 2)
+  const right = sorted.filter((n) => !left.includes(n))
+  const fsMax = (n: CrakenNode) => (n.type === 'text' || n.type === 'button' ? { fontSize: Math.min(n.style.fontSize, bp === 'mobile' ? 15 : n.style.fontSize) } : {})
+  // left group keeps its spacing, shifted to the padding
+  const x0 = left.length ? left[0].style.x : 0
+  let leftEnd = pad
+  for (const n of left) {
+    const x = pad + (n.style.x - x0)
+    out[n.id] = { x, ...fsMax(n) }
+    leftEnd = Math.max(leftEnd, x + n.style.w)
+  }
+  // right group: drop items from the front until it fits beside the left group
+  let keep = [...right]
+  const width = (g: CrakenNode[]) => (g.length ? g[g.length - 1].style.x + g[g.length - 1].style.w - g[0].style.x : 0)
+  if (bp === 'mobile' && keep.length > 1) keep = keep.slice(-1)
+  while (keep.length > 1 && leftEnd + 16 + width(keep) > W - pad) keep = keep.slice(1)
+  for (const n of right) if (!keep.includes(n)) out[n.id] = { hidden: true }
+  if (keep.length) {
+    const shift = W - pad - (keep[keep.length - 1].style.x + keep[keep.length - 1].style.w)
+    for (const n of keep) {
+      const o: StyleOverrides = { x: Math.round(n.style.x + shift), ...fsMax(n) }
+      // a lone item that is still too wide shrinks to the space left
+      if (keep.length === 1 && n.style.w > W - pad - leftEnd - 16) {
+        o.w = Math.max(80, Math.round(W - pad - leftEnd - 16))
+        o.x = W - pad - o.w
+      }
+      out[n.id] = o
     }
   }
   return out
