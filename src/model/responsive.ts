@@ -1,4 +1,5 @@
 import { BREAKPOINTS, type CrakenNode, type Project, type StyleOverrides } from './types'
+import { isVectorNode } from './shapes'
 
 /**
  * Auto-arrange: generate tablet/mobile overrides from the desktop design.
@@ -57,7 +58,9 @@ export function autoArrangeSection(p: Project, sectionId: string, bp: 'tablet' |
     return out
   }
 
-  const order = [...kids].sort((a, b) => (Math.abs(a.style.y - b.style.y) < 40 ? a.style.x - b.style.x : a.style.y - b.style.y))
+  // decorative shapes are accents, not content: they float over the column instead of taking a row
+  const decor = kids.filter(isVectorNode)
+  const order = kids.filter((n) => !isVectorNode(n)).sort((a, b) => (Math.abs(a.style.y - b.style.y) < 40 ? a.style.x - b.style.x : a.style.y - b.style.y))
   let y = bp === 'mobile' ? 72 : 96
   let i = 0
   while (i < order.length) {
@@ -108,7 +111,20 @@ export function autoArrangeSection(p: Project, sectionId: string, bp: 'tablet' |
     out[n.id] = o
     i++
   }
-  out[section.id] = { h: Math.max(bp === 'mobile' ? 240 : 320, Math.round(y + (bp === 'mobile' ? 48 : 72))) }
+  const H = Math.max(bp === 'mobile' ? 240 : 320, Math.round(y + (bp === 'mobile' ? 48 : 72)))
+  out[section.id] = { h: H }
+  const k = bp === 'mobile' ? 0.42 : 0.62
+  for (const n of decor) {
+    const w = Math.round(n.style.w * k)
+    const h = Math.round(n.style.h * k)
+    out[n.id] = {
+      w,
+      h,
+      // hug the nearer edge and bleed a little past it, so the text column stays clear
+      x: Math.round(n.style.x + n.style.w / 2 < 720 ? -w * 0.28 : W - w * 0.72),
+      y: Math.round(Math.min(Math.max(0, (n.style.y / Math.max(1, section.style.h)) * H), H - h)),
+    }
+  }
   return out
 }
 

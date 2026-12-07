@@ -43,3 +43,23 @@ describe('restyle with a style kit', () => {
     expect(JSON.stringify(Object.values(p.nodes).map((n) => n.style.fill)).length).toBe(before.length)
   })
 })
+
+describe('meadow kit', () => {
+  it('builds the Meadow template with stickers in its palette', () => {
+    const p = projectFromTemplate(TEMPLATES.find((t) => t.id === 'meadow')!)
+    const shapes = Object.values(p.nodes).filter((n) => n.type === 'shape')
+    expect(shapes.length).toBeGreaterThanOrEqual(7)
+    expect(new Set(shapes.map((s) => s.style.fill)).size).toBe(4)
+    expect(currentTheme(p).name).toBe('Meadow')
+  })
+
+  it('moves palette colours and keeps buttons solid when leaving Meadow', () => {
+    const p = projectFromTemplate(TEMPLATES.find((t) => t.id === 'meadow')!)
+    restyleProject(p, THEMES.meadow, THEMES.bloom)
+    const fills = new Set(Object.values(p.nodes).filter((n) => n.type === 'shape').map((s) => s.style.fill))
+    expect([...fills]).toEqual([THEMES.bloom.accent])
+    const cta = Object.values(p.nodes).find((n) => n.type === 'button' && n.props.text === 'Start something')!
+    expect(cta.style.fill).toBe(THEMES.bloom.accent)
+    expect(cta.style.color).toBe(THEMES.bloom.accentText)
+  })
+})

@@ -22,7 +22,12 @@ export interface Theme {
   body: string
   displayWeight: number
   radius: number
+  /** extra illustration colours for stickers and shapes; kits without one use the accent */
+  palette?: string[]
 }
+
+/** The kit's nth illustration colour. */
+export const pal = (t: Theme, i: number) => (t.palette?.length ? t.palette[i % t.palette.length] : t.accent)
 
 export const THEMES: Record<string, Theme> = {
   ink: { name: 'Ink', bg: '#0d1117', surface: '#161b24', text: '#eef1f6', muted: '#97a0af', accent: '#c9d6ff', accentText: '#0d1117', display: 'Bricolage Grotesque', body: 'Inter', displayWeight: 700, radius: 999 },
@@ -31,6 +36,7 @@ export const THEMES: Record<string, Theme> = {
   product: { name: 'Product', bg: '#0a0b10', surface: '#12141c', text: '#f2f3f8', muted: '#8d93a6', accent: '#7c5cff', accentText: '#ffffff', display: 'Geist', body: 'Geist', displayWeight: 600, radius: 10 },
   agency: { name: 'Agency', bg: '#0e0e0e', surface: '#181818', text: '#f5f5f0', muted: '#9a9a92', accent: '#d4ff3a', accentText: '#0e0e0e', display: 'Syne', body: 'DM Sans', displayWeight: 700, radius: 0 },
   bloom: { name: 'Bloom', bg: '#fbefe7', surface: '#f6e2d5', text: '#2a1610', muted: '#7a5a4d', accent: '#e2552d', accentText: '#fff7f2', display: 'Fraunces', body: 'Manrope', displayWeight: 600, radius: 18 },
+  meadow: { name: 'Meadow', bg: '#f3eee0', surface: '#ffffff', text: '#24261f', muted: '#6b6d66', accent: '#24261f', accentText: '#f3eee0', display: 'Inter Tight', body: 'Inter', displayWeight: 500, radius: 999, palette: ['#92d167', '#3c9ef2', '#ff7b62', '#f0dc2c'] },
   forest: { name: 'Forest', bg: '#0f1f17', surface: '#163024', text: '#e3efe6', muted: '#9db8a6', accent: '#e3efe6', accentText: '#0f1f17', display: 'Anton', body: 'Manrope', displayWeight: 400, radius: 0 },
 }
 
@@ -92,6 +98,15 @@ const art = (t: Theme, i: number, style: Partial<Style>, anim: string[] = ['fade
   name: 'Image',
   props: { src: themeArt(isDark(t.bg), i, Math.round(style.w ?? 1200), Math.round(style.h ?? 800)), alt: '' },
   style: { radius: Math.min(t.radius, 20), fill: t.surface, objectFit: 'cover', ...style },
+  anim,
+})
+
+/** A decorative vector shape (see model/shapes.ts) in one of the kit's colours. */
+const shape = (kind: NonNullable<NodeProps['shape']>, fill: string, style: Partial<Style>, props: NodeProps = {}, anim?: string[]): Spec => ({
+  type: 'shape',
+  name: kind[0].toUpperCase() + kind.slice(1),
+  props: { shape: kind, ...props },
+  style: { fill, radius: 0, ...style },
   anim,
 })
 
@@ -305,6 +320,74 @@ export const BLOCKS: { id: string; name: string; description: string; make: (t: 
         ]),
       ),
   },
+  {
+    id: 'pill-nav',
+    name: 'Floating pill nav',
+    description: 'Links in a rounded bar that floats over the page.',
+    make: (t) =>
+      build(
+        section('Navigation', 112, 'transparent', [
+          {
+            type: 'frame',
+            name: 'Pill',
+            props: { tag: 'nav' },
+            style: { x: 72, y: 24, w: 1296, h: 64, fill: t.surface, radius: 999 },
+            children: [
+              shape('flower', pal(t, 0), { x: 20, y: 16, w: 32, h: 32 }, { points: 6 }, ['loop-spin']),
+              text(t, 'Studio name', 'p', { x: 62, y: 20, w: 200, fontSize: 18, fontWeight: 600, color: t.text, fontFamily: t.body }),
+              button(t, 'Work', { x: 820, y: 10, w: 84, h: 44, fill: 'transparent', color: t.text, fontWeight: 500, borderWidth: 0 }, false, ['hover-dim']),
+              button(t, 'About', { x: 908, y: 10, w: 90, h: 44, fill: 'transparent', color: t.text, fontWeight: 500, borderWidth: 0 }, false, ['hover-dim']),
+              button(t, 'Notes', { x: 1002, y: 10, w: 90, h: 44, fill: 'transparent', color: t.text, fontWeight: 500, borderWidth: 0 }, false, ['hover-dim']),
+              button(t, 'Say hello', { x: 1124, y: 10, w: 160, h: 44 }),
+            ],
+          },
+        ]),
+      ),
+  },
+  {
+    id: 'hero-display',
+    name: 'Giant display hero',
+    description: 'Huge tight type with paper-cut shapes around it.',
+    make: (t) =>
+      build(
+        section('Hero', 900, 'transparent', [
+          shape('blob', pal(t, 0), { x: 1150, y: 20, w: 230, h: 210 }, { seed: 41, points: 6 }, ['scale-in', 'loop-float']),
+          shape('burst', pal(t, 3), { x: 90, y: 560, w: 190, h: 190 }, { points: 16 }, ['scale-in', 'loop-spin']),
+          shape('flower', pal(t, 2), { x: 1150, y: 600, w: 170, h: 170 }, { points: 6 }, ['scale-in', 'loop-sway']),
+          shape('squiggle', pal(t, 1), { x: 560, y: 760, w: 300, h: 60 }, { points: 5, weight: 14 }, ['fade-in']),
+          text(t, 'Make things\npeople smile at.', 'h1', { x: 110, y: 190, w: 1220, fontSize: 148, lineHeight: 0.95, letterSpacing: -0.06, textAlign: 'center' }, ['text-rise-words']),
+          text(t, 'A sentence about what you do and who it is for. Warm, plain and short.', 'p', { x: 420, y: 520, w: 600, fontSize: 20, lineHeight: 1.5, textAlign: 'center' }, ['fade-slide']),
+          button(t, 'Start something', { x: 618, y: 616, w: 204, h: 60, fontSize: 16 }, true, ['fade-slide', 'hover-press']),
+        ]),
+      ),
+  },
+  {
+    id: 'stickers',
+    name: 'Sticker cards',
+    description: 'Three rounded cards, each with its own paper-cut sticker.',
+    make: (t) => {
+      const card = (i: number, kind: NonNullable<NodeProps['shape']>, title: string, body: string, x: number, props: NodeProps = {}): Spec => ({
+        type: 'frame',
+        name: 'Card',
+        props: { tag: 'article' },
+        style: { x, y: 250, w: 400, h: 420, fill: t.surface, radius: 40 },
+        anim: ['fade-slide', 'hover-lift'],
+        children: [
+          shape(kind, pal(t, i), { x: 40, y: 40, w: 120, h: 120, rotation: i % 2 ? 8 : -6 }, props, ['hover-wiggle']),
+          text(t, title, 'h3', { x: 40, y: 220, w: 320, fontSize: 32, lineHeight: 1.05, letterSpacing: -0.03 }),
+          text(t, body, 'p', { x: 40, y: 280, w: 320, fontSize: 17, lineHeight: 1.55 }),
+        ],
+      })
+      return build(
+        section('Stickers', 780, 'transparent', [
+          text(t, 'Why people come back', 'h2', { x: 72, y: 110, w: 900, fontSize: 72, lineHeight: 1, letterSpacing: -0.05 }, ['fade-slide']),
+          card(0, 'blob', 'Plain words', 'Say what it does in a sentence a friend would use. No jargon to decode.', 72, { seed: 7 }),
+          card(1, 'star', 'Made with care', 'Name one detail you obsess over. Specifics are more convincing than claims.', 520, { points: 6 }),
+          card(2, 'arch', 'Easy to start', 'Tell people the first step and how long it takes. Then make it that easy.', 968),
+        ]),
+      )
+    },
+  },
 ]
 
 export function insertBlock(p: Project, rootId: string, sub: Sub, index?: number) {
@@ -335,6 +418,7 @@ export const TEMPLATES: Template[] = [
   { id: 'agency', category: 'Agency', name: 'Agency', description: 'Loud Syne type on black with an acid accent.', theme: 'agency', blocks: ['nav', 'hero-editorial', 'marquee', 'gallery', 'contact', 'footer'] },
   { id: 'bloom', category: 'Startup', name: 'Bloom', description: 'Soft Fraunces serif on peach, friendly and warm.', theme: 'bloom', blocks: ['nav', 'hero-art', 'split', 'features', 'cta', 'footer'] },
   { id: 'portfolio', category: 'Portfolio', name: 'Portfolio', description: 'Editorial serif portfolio with a work gallery.', theme: 'paper', blocks: ['nav', 'hero-centered', 'gallery', 'split', 'footer'] },
+  { id: 'meadow', category: 'Startup', name: 'Meadow', description: 'Cream paper, giant type and paper-cut stickers in four colours.', theme: 'meadow', blocks: ['pill-nav', 'hero-display', 'stickers', 'marquee', 'faq', 'cta', 'footer'] },
   { id: 'event', category: 'Event', name: 'Event', description: 'Loud condensed type, looping banner, one big call to action.', theme: 'forest', blocks: ['nav', 'hero-centered', 'marquee', 'steps', 'cta', 'footer'] },
 ]
 

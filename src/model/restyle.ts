@@ -28,6 +28,11 @@ export function colorMap(from: Theme, to: Theme): Map<string, string> {
     const k = normHex(from[r])
     if (!m.has(k)) m.set(k, to[r])
   }
+  // illustration colours move by position; a kit without them falls back to its accent
+  from.palette?.forEach((c, i) => {
+    const k = normHex(c)
+    if (!m.has(k)) m.set(k, to.palette?.length ? to.palette[i % to.palette.length] : to.accent)
+  })
   return m
 }
 
@@ -41,8 +46,11 @@ function restyleStyle(s: Partial<Style>, node: CrakenNode, from: Theme, to: Them
   // the label is accent text, so resolve that role first instead of guessing.
   const label = node.type === 'button' && typeof s.color === 'string' && normHex(s.color) === normHex(from.accentText)
   if (label) s.color = to.accentText
+  // likewise a button's fill is the accent, even when the accent doubles as the text colour
+  const solid = node.type === 'button' && typeof s.fill === 'string' && normHex(s.fill) === normHex(from.accent)
+  if (solid) s.fill = to.accent
   for (const f of COLOR_FIELDS) {
-    if (label && f === 'color') continue
+    if ((label && f === 'color') || (solid && f === 'fill')) continue
     const v = s[f]
     if (typeof v === 'string' && v) s[f] = remapColors(v, map)
   }
