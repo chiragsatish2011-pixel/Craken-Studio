@@ -7,6 +7,7 @@ import { useUI } from '../../store/ui'
 import { ColorField, NumberField, Row, Section } from '../controls/controls'
 import { toast } from '../toast'
 import { DeferredText } from './ContentSection'
+import { StyleKits } from './StyleKits'
 
 export function PageSettings() {
   const doc = useProject((s) => s.doc)!
@@ -32,6 +33,7 @@ export function PageSettings() {
           </Row>
         )}
       </Section>
+      <StyleKits />
       <Section title="Site" id="site">
         <DeferredText label="Site name" value={doc.settings.siteName} onCommit={(siteName) => setSettings({ siteName })} />
         <Row label="Background">
