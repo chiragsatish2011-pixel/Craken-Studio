@@ -24,7 +24,7 @@ body {
 .ed > .insp,
 .ed > .tl,
 .ed > .ed-stage {
-  overflow: hidden;
+  overflow: clip; /* clip, not hidden: hidden boxes can still be scrolled by focus */
   border: 0;
   border-radius: 14px;
   box-shadow: var(--panel-shadow);
@@ -47,7 +47,7 @@ body {
   background: transparent;
 }
 .home .home-main {
-  overflow: hidden;
+  overflow: clip;
   border-radius: 16px;
   background: var(--ink-1);
   box-shadow: var(--panel-shadow);

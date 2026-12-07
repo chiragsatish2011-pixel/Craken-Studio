@@ -100,8 +100,31 @@
 }
 
 .tl-empty {
-  padding: 24px 16px 24px calc(var(--tl-label) + 16px);
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 620px;
+  padding: 22px 24px;
   color: var(--text-3);
+}
+.tl-empty svg {
+  flex: none;
+  width: 120px;
+  color: var(--text);
+}
+.tl-empty b {
+  color: var(--text);
+  font-weight: 600;
+}
+.tl-empty p {
+  margin: 4px 0 12px;
+  line-height: 1.5;
+}
+.tl-empty-actions {
+  display: flex;
+  gap: 6px;
 }
 
 /* nodes, animations, tracks */

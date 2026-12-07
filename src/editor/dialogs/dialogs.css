@@ -179,3 +179,97 @@
     animation: none;
   }
 }
+
+/* publish: providers as selectable cards */
+.dlg-publish {
+  width: min(620px, 100%);
+}
+.pub-title p {
+  margin: 3px 0 0;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 400;
+}
+.pub-providers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  flex: none;
+  padding: 14px 18px 2px;
+}
+.pub-card {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--ink-2);
+  box-shadow: var(--edge-hi);
+  text-align: left;
+  transition: border-color 140ms, background-color 140ms, box-shadow 200ms var(--ease-out);
+}
+.pub-card:hover {
+  border-color: var(--line-2);
+  background: var(--ink-3);
+}
+.pub-card[aria-selected='true'] {
+  border-color: var(--sel);
+  background: radial-gradient(120% 120% at 0% 0%, var(--sel-soft), transparent 70%), var(--ink-2);
+  box-shadow: 0 0 0 3px var(--sel-soft);
+}
+.pub-logo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--ink-1);
+}
+.pub-netlify .pub-logo {
+  background: #0e9f9a;
+  color: #fff;
+}
+.pub-github .pub-logo {
+  background: #24292f;
+  color: #fff;
+}
+.pub-download .pub-logo {
+  background: var(--ink-4);
+  color: var(--text);
+}
+.pub-name {
+  font-weight: 600;
+}
+.pub-sub {
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.pub-tick {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sel);
+  color: #fff;
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 140ms, scale 200ms var(--ease-spring);
+}
+.pub-card[aria-selected='true'] .pub-tick {
+  opacity: 1;
+  scale: 1;
+}
+@media (max-width: 560px) {
+  .pub-providers {
+    grid-template-columns: 1fr 1fr;
+  }
+}

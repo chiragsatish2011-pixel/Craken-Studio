@@ -7,9 +7,10 @@
 }
 .lp-tabs {
   display: flex;
-  gap: 2px;
-  height: 38px;
-  padding: 0 8px;
+  gap: 0;
+  height: 40px;
+  padding: 0 6px;
+  overflow: clip;
   flex: none;
   align-items: stretch;
   border-bottom: 1px solid var(--line);
@@ -17,9 +18,12 @@
 .lp-tabs > button {
   position: relative;
   display: inline-flex;
+  flex: 1 1 auto;
+  justify-content: center;
   align-items: center;
-  gap: 6px;
-  padding: 0 8px;
+  gap: 5px;
+  padding: 0 6px;
+  white-space: nowrap;
   color: var(--text-3);
   font-weight: 500;
 }
@@ -303,65 +307,213 @@
 .assets {
   display: grid;
   align-content: start;
-  gap: 10px;
+  gap: 12px;
   min-height: 100%;
   padding: 12px;
-  outline: 1px dashed transparent;
-  outline-offset: -6px;
+  transition: background-color 160ms;
 }
 .assets.is-over {
-  outline-color: var(--sel);
   background: var(--sel-soft);
 }
-.assets-upload {
+.drop-zone {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 22px 14px 16px;
+  border: 1.5px dashed var(--line-2);
+  border-radius: 12px;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%), var(--ink-2);
+  text-align: center;
+  transition: border-color 160ms, background-color 160ms, translate 220ms var(--ease-out);
+}
+.drop-zone:hover,
+.assets.is-over .drop-zone {
+  border-color: var(--sel);
+}
+.assets.is-over .drop-zone {
+  translate: 0 -2px;
+}
+.drop-zone.is-compact {
+  grid-template-columns: auto 1fr;
+  justify-items: start;
+  align-items: center;
+  padding: 10px 12px;
+  text-align: left;
+}
+.drop-zone.is-compact .dz-formats {
+  display: none;
+}
+.dz-icons {
+  display: flex;
+}
+.dz-icons > span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: -6px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--ink-1);
+  color: var(--text-2);
+  box-shadow: var(--edge-hi);
+}
+.dz-icons > span:first-child {
+  margin-left: 0;
+  rotate: -8deg;
+}
+.dz-icons > span:nth-child(2) {
+  z-index: 1;
+  translate: 0 -3px;
+  color: var(--accent-hi);
+}
+.dz-icons > span:last-child {
+  rotate: 8deg;
+}
+.drop-zone.is-compact .dz-icons > span {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+.dz-title {
+  font-weight: 600;
+}
+.dz-sub {
+  max-width: 30ch;
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.dz-formats {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.dz-formats > span {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--ink-3);
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+.asset-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.asset-filters .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  font-size: 11px;
+}
+.asset-filters .chip:disabled {
+  opacity: 0.4;
+}
+.chip-n {
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
 }
 .asset-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 12px 8px;
 }
 .asset {
   position: relative;
   min-width: 0;
 }
 .asset-thumb {
-  display: block;
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-m);
+  border-radius: 9px;
   background: var(--ink-2) repeating-conic-gradient(var(--ink-3) 0 25%, transparent 0 50%) 0 0 / 12px 12px;
+  color: var(--text-3);
+  transition: border-color 140ms, box-shadow 200ms var(--ease-out);
 }
 .asset-thumb:hover {
   border-color: var(--sel);
+  box-shadow: 0 0 0 3px var(--sel-soft);
 }
 .asset-thumb img,
 .asset-thumb video {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
+.asset-kind:not(:empty) {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 500;
+  backdrop-filter: blur(6px);
+}
+.asset-insert {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 0 6px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 140ms;
+}
+.asset-thumb:hover .asset-insert,
+.asset-thumb:focus-visible .asset-insert {
+  opacity: 1;
+}
 .asset-meta {
   display: grid;
-  padding: 4px 2px 0;
+  gap: 1px;
+  padding: 5px 2px 0;
   font-size: 11px;
 }
 .asset-name {
   overflow: hidden;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.asset-size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+}
+.asset-used {
+  color: var(--ok);
 }
 .asset-del {
   position: absolute;
   top: 4px;
   right: 4px;
   background: rgb(0 0 0 / 0.6);
+  color: #fff;
   opacity: 0;
 }
-.asset:hover .asset-del,
+.asset:hover .asset-del:not(:disabled),
 .asset-del:focus-visible {
   opacity: 1;
 }
@@ -370,56 +522,111 @@
 .learn {
   display: grid;
   align-content: start;
-  gap: 10px;
+  gap: 12px;
   padding: 12px 12px 24px;
 }
 .learn > .lp-h {
   margin: 10px 0 0;
 }
-.learn-progress {
-  height: 4px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--ink-3);
+.learn-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%), var(--ink-2);
+  box-shadow: var(--edge-hi), 0 0 0 1px var(--line);
 }
-.learn-progress > span {
-  display: block;
-  height: 100%;
-  background: var(--sel);
-  transition: width 300ms var(--ease-out);
+.learn-head > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.learn-head b {
+  font-weight: 600;
+}
+.learn-head span {
+  color: var(--text-3);
+  font-size: 11px;
+}
+.learn-ring {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  rotate: -90deg;
+}
+.learn-ring circle {
+  fill: none;
+  stroke: var(--ink-4);
+  stroke-width: 4;
+}
+.learn-ring .learn-ring-on {
+  stroke: var(--accent-hi);
+  stroke-linecap: round;
+  stroke-dasharray: 100.5;
+  transition: stroke-dashoffset 500ms var(--ease-out);
 }
 .learn-steps {
   display: grid;
+  gap: 4px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .learn-steps li {
-  display: grid;
-  grid-template-columns: 20px 1fr;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  border-radius: 10px;
+  transition: background-color 140ms, box-shadow 140ms;
 }
-.learn-steps b {
+.learn-steps li.is-open {
+  background: var(--ink-2);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.learn-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  text-align: left;
+}
+.learn-row:hover {
+  background: var(--ink-3);
+}
+.is-open .learn-row:hover {
+  background: transparent;
+}
+.learn-row b {
+  flex: 1;
   font-weight: 500;
 }
-.learn-steps p {
-  margin: 3px 0 0;
-  color: var(--text-2);
-  line-height: 1.5;
-}
-.learn-steps .btn {
-  margin-top: 8px;
-}
-.learn-steps li.is-done {
+.is-done .learn-row b {
   color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-2);
 }
-.learn-steps li.is-done p {
-  display: none;
+.learn-chev {
+  color: var(--text-3);
+  transition: rotate 180ms var(--ease-out);
+}
+.is-open .learn-chev {
+  rotate: 180deg;
+}
+.learn-body {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 0 12px 12px 40px;
+}
+.learn-body p {
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.55;
 }
 .learn-check {
   display: grid;
+  flex: none;
   place-items: center;
   width: 20px;
   height: 20px;
@@ -427,11 +634,17 @@
   border-radius: 50%;
   color: var(--text-3);
   font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.is-current .learn-check {
+  border-color: var(--accent-hi);
+  color: var(--accent-hi);
+  box-shadow: 0 0 0 3px var(--sel-soft);
 }
 .is-done .learn-check {
-  border-color: var(--sel);
-  background: var(--sel);
-  color: var(--ink-0);
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #06120b;
 }
 .learn-notes {
   display: grid;
@@ -440,4 +653,8 @@
   padding-left: 16px;
   color: var(--text-2);
   line-height: 1.5;
+}
+/* text-only tabs, as in Figma UI3: four labels fit the panel without icons */
+.lp-tabs > button svg {
+  display: none;
 }

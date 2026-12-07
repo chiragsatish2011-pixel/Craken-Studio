@@ -18,7 +18,6 @@ import {
   Trash2,
   Type,
   Unlock,
-  Upload,
   GraduationCap,
   Check,
   Rows3,
@@ -363,6 +362,11 @@ function AssetsPanel() {
       if (nid) useProject.getState().commit('Use model', (d) => Object.assign(d.nodes[nid].props.scene!, { source: 'model', modelAssetId: id }))
     }
   }
+  const [kind, setKind] = useState<AssetFilter>('all')
+  const counts = { all: list.length, image: 0, video: 0, model: 0 } as Record<AssetFilter, number>
+  for (const a of list) if (a.kind in counts) counts[a.kind as AssetFilter]++
+  const shown = list.filter((a) => kind === 'all' || a.kind === kind)
+  const browse = async () => upload(await pickFiles('image/*,video/mp4,video/webm,.glb', true))
   return (
     <div
       className={`assets${over ? ' is-over' : ''}`}
@@ -372,45 +376,80 @@ function AssetsPanel() {
           setOver(true)
         }
       }}
-      onDragLeave={() => setOver(false)}
+      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(false)}
       onDrop={(e) => {
         e.preventDefault()
         setOver(false)
         upload(e.dataTransfer.files)
       }}
     >
-      <button className="btn assets-upload" onClick={async () => upload(await pickFiles('image/*,video/mp4,video/webm,.glb', true))}>
-        <Upload size={13} /> Upload images, video or .glb
+      <button className={`drop-zone${list.length ? ' is-compact' : ''}`} onClick={browse}>
+        <span className="dz-icons" aria-hidden="true">
+          <span><ImageIcon size={15} /></span>
+          <span><Film size={15} /></span>
+          <span><Box size={15} /></span>
+        </span>
+        <span className="dz-title">{over ? 'Drop to add' : list.length ? 'Add more files' : 'Drop files or browse'}</span>
+        {!list.length && <span className="dz-sub">Images, MP4 or WebM video, and .glb 3D models. Photos are optimised and stay on this device until you publish.</span>}
+        <span className="dz-formats" aria-hidden="true">
+          {['PNG', 'JPG', 'WEBP', 'SVG', 'MP4', 'GLB'].map((f) => (
+            <span key={f}>{f}</span>
+          ))}
+        </span>
       </button>
-      <p className="hint">Or drop files here. Photos are optimised automatically and stay on this device until you publish.</p>
-      <div className="asset-grid">
-        {list.map((a) => (
-          <div key={a.id} className="asset">
-            <button className="asset-thumb" onClick={() => insert(a.id)} title={`Insert ${a.name}`}>
-              {a.kind === 'image' ? <img src={a.data} alt="" /> : a.kind === 'video' ? <Film size={22} /> : <Box size={22} />}
-            </button>
-            <div className="asset-meta">
-              <span className="asset-name" title={a.name}>
-                {a.name}
-              </span>
-              <span className="muted">{fmtBytes(a.size)}</span>
-            </div>
-            <button
-              className="icon-btn sm asset-del"
-              aria-label={`Delete ${a.name}`}
-              title={used.has(a.id) ? 'In use on the canvas' : 'Delete'}
-              disabled={used.has(a.id)}
-              onClick={() => useProject.getState().commit('Delete asset', (d) => void delete d.assets[a.id])}
-            >
-              <Trash2 size={12} />
-            </button>
+      {list.length > 0 && (
+        <>
+          <div className="asset-filters" role="tablist" aria-label="Asset type">
+            {ASSET_FILTERS.map(([k, label]) => (
+              <button key={k} role="tab" className="chip" aria-selected={kind === k} onClick={() => setKind(k)} disabled={!counts[k] && k !== 'all'}>
+                {label} <span className="chip-n">{counts[k]}</span>
+              </button>
+            ))}
           </div>
-        ))}
-      </div>
-      {!list.length && <div className="empty">No assets yet.</div>}
+          <div className="asset-grid">
+            {shown.map((a) => (
+              <div key={a.id} className="asset">
+                <button className="asset-thumb" onClick={() => insert(a.id)} title={`Insert ${a.name}`}>
+                  {a.kind === 'image' ? <img src={a.data} alt="" /> : a.kind === 'video' ? <Film size={22} /> : <Box size={22} />}
+                  <span className="asset-kind">{a.kind === 'model' ? '3D' : a.kind === 'video' ? 'Video' : ''}</span>
+                  <span className="asset-insert">
+                    <Plus size={12} /> Insert
+                  </span>
+                </button>
+                <div className="asset-meta">
+                  <span className="asset-name" title={a.name}>
+                    {a.name}
+                  </span>
+                  <span className="asset-size">
+                    {fmtBytes(a.size)}
+                    {used.has(a.id) && <span className="asset-used">In use</span>}
+                  </span>
+                </div>
+                <button
+                  className="icon-btn sm asset-del"
+                  aria-label={`Delete ${a.name}`}
+                  title={used.has(a.id) ? 'In use on the canvas' : 'Delete'}
+                  disabled={used.has(a.id)}
+                  onClick={() => useProject.getState().commit('Delete asset', (d) => void delete d.assets[a.id])}
+                >
+                  <Trash2 size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 }
+
+type AssetFilter = 'all' | 'image' | 'video' | 'model'
+const ASSET_FILTERS: [AssetFilter, string][] = [
+  ['all', 'All'],
+  ['image', 'Images'],
+  ['video', 'Video'],
+  ['model', '3D'],
+]
 
 // ------------------------------------------------------------------ learn
 function LearnPanel() {
@@ -464,29 +503,47 @@ function LearnPanel() {
     },
   ]
   const done = steps.filter((s) => s.done).length
+  const current = steps.findIndex((s) => !s.done)
+  const [openStep, setOpenStep] = useState<number | null>(null)
+  const expanded = openStep ?? current
+  const pct = done / steps.length
   return (
     <div className="learn">
-      <div className="learn-progress" aria-label={`${done} of ${steps.length} done`}>
-        <span style={{ width: `${(done / steps.length) * 100}%` }} />
+      <div className="learn-head">
+        <svg className="learn-ring" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="16" />
+          <circle cx="20" cy="20" r="16" className="learn-ring-on" style={{ strokeDashoffset: 100.5 * (1 - pct) }} />
+        </svg>
+        <div>
+          <b>{current === -1 ? 'You know the studio' : 'Your first site, step by step'}</b>
+          <span>
+            {done} of {steps.length} done{current !== -1 ? ` · next: ${steps[current].title.toLowerCase()}` : ''}
+          </span>
+        </div>
       </div>
-      <p className="hint">
-        Your first award-ready site, step by step. {done}/{steps.length} done.
-      </p>
       <ol className="learn-steps">
-        {steps.map((s, i) => (
-          <li key={i} className={s.done ? 'is-done' : ''}>
-            <span className="learn-check">{s.done ? <Check size={11} /> : i + 1}</span>
-            <div>
-              <b>{s.title}</b>
-              <p>{s.body}</p>
-              {s.action && !s.done && (
-                <button className="btn btn-ghost" onClick={s.action.run}>
-                  {s.action.label}
-                </button>
+        {steps.map((s, i) => {
+          const open = i === expanded
+          return (
+            <li key={i} className={`${s.done ? 'is-done' : ''}${open ? ' is-open' : ''}${i === current ? ' is-current' : ''}`}>
+              <button className="learn-row" aria-expanded={open} onClick={() => setOpenStep(open ? -2 : i)}>
+                <span className="learn-check">{s.done ? <Check size={11} strokeWidth={3} /> : i + 1}</span>
+                <b>{s.title}</b>
+                <ChevronDown size={13} className="learn-chev" />
+              </button>
+              {open && (
+                <div className="learn-body">
+                  <p>{s.body}</p>
+                  {s.action && !s.done && (
+                    <button className="btn btn-primary" onClick={s.action.run}>
+                      {s.action.label}
+                    </button>
+                  )}
+                </div>
               )}
-            </div>
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ol>
       <h3 className="lp-h">Craft notes</h3>
       <ul className="learn-notes">

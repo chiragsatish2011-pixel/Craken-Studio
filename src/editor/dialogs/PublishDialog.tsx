@@ -96,24 +96,32 @@ export function PublishDialog() {
 
   return (
     <div className="dlg-backdrop" onMouseDown={(e) => e.target === e.currentTarget && !busy && close()}>
-      <div className="dlg" role="dialog" aria-modal="true" aria-labelledby="pub-title" ref={dialog}>
+      <div className="dlg dlg-publish" role="dialog" aria-modal="true" aria-labelledby="pub-title" ref={dialog}>
         <header className="dlg-head">
-          <h2 id="pub-title">Publish your site</h2>
+          <div className="pub-title">
+            <h2 id="pub-title">Publish your site</h2>
+            <p>Put it live under your own account, or take the files anywhere.</p>
+          </div>
           <button className="icon-btn" onClick={close} aria-label="Close" disabled={busy}>
             <X size={16} />
           </button>
         </header>
-        <div className="dlg-tabs" role="tablist">
+        <div className="pub-providers" role="tablist" aria-label="Where to publish">
           {(
             [
-              ['vercel', 'Vercel', <TriangleMark key="v" />],
-              ['netlify', 'Netlify', <Globe size={14} key="n" />],
-              ['github', 'GitHub Pages', <FolderGit2 size={14} key="g" />],
-              ['download', 'Download', <Download size={14} key="d" />],
-            ] as [Tab, string, React.ReactNode][]
-          ).map(([id, label, icon]) => (
-            <button key={id} role="tab" aria-selected={tab === id} onClick={() => !busy && setTab(id)}>
-              {icon} {label}
+              ['vercel', 'Vercel', 'Global edge, free hobby plan', <TriangleMark key="v" />],
+              ['netlify', 'Netlify', 'Free tier, instant URL', <Globe size={16} key="n" />],
+              ['github', 'GitHub Pages', 'Free hosting from a repo', <FolderGit2 size={16} key="g" />],
+              ['download', 'Download', 'A .zip for any host', <Download size={16} key="d" />],
+            ] as [Tab, string, string, React.ReactNode][]
+          ).map(([id, label, sub, icon]) => (
+            <button key={id} role="tab" className={`pub-card pub-${id}`} aria-selected={tab === id} onClick={() => !busy && setTab(id)}>
+              <span className="pub-logo">{icon}</span>
+              <span className="pub-name">{label}</span>
+              <span className="pub-sub">{sub}</span>
+              <span className="pub-tick" aria-hidden="true">
+                <Check size={11} strokeWidth={3} />
+              </span>
             </button>
           ))}
         </div>

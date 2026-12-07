@@ -147,7 +147,39 @@ export function Timeline() {
             </div>
             {nodes.length === 0 && (
               <div className="tl-empty">
-                {scope === 'selected' ? 'Select an animated element, or add an animation from the Motion tab.' : 'Nothing on this page is animated yet.'}
+                <svg viewBox="0 0 120 56" fill="none" aria-hidden="true">
+                  {[10, 28, 46].map((y, i) => (
+                    <g key={y}>
+                      <rect x="0" y={y - 5} width="120" height="10" rx="5" fill="currentColor" fillOpacity=".06" />
+                      <rect x={14 + i * 12} y={y - 1} width={40 - i * 6} height="2" rx="1" fill="var(--motion)" fillOpacity=".55" />
+                      <rect x={14 + i * 12 - 4} y={y - 4} width="8" height="8" rx="1.5" transform={`rotate(45 ${14 + i * 12} ${y})`} fill="var(--motion)" />
+                      <rect x={54 + i * 6 - 4} y={y - 4} width="8" height="8" rx="1.5" transform={`rotate(45 ${54 + i * 6} ${y})`} fill="var(--motion)" fillOpacity=".7" />
+                    </g>
+                  ))}
+                  <rect x="78" y="0" width="1.5" height="56" fill="var(--sel)" />
+                </svg>
+                <div>
+                  <b>{scope === 'selected' ? (selection.length ? 'This element has no motion yet' : 'Nothing selected') : 'Nothing on this page moves yet'}</b>
+                  <p>
+                    {scope === 'selected'
+                      ? selection.length
+                        ? 'Pick an animation from the library, then fine-tune its keyframes here.'
+                        : 'Select an element on the canvas to see its keyframes, or view every animation on the page.'
+                      : 'Give an element an entrance, hover or scroll effect and its keyframes appear here.'}
+                  </p>
+                  <span className="tl-empty-actions">
+                    {selection.length > 0 && (
+                      <button className="btn btn-primary" onClick={() => set({ rightTab: 'motion', motionBrowse: useUI.getState().motionBrowse + 1 })}>
+                        <Plus size={13} /> Add animation
+                      </button>
+                    )}
+                    {scope === 'selected' && (
+                      <button className="btn" onClick={() => setScope('all')}>
+                        Show whole page
+                      </button>
+                    )}
+                  </span>
+                </div>
               </div>
             )}
             {nodes.map((n) => (
