@@ -38,7 +38,9 @@ Status key: **Shipped** means verified in a real browser and survives export. **
 | Fill, gradient, border, shadow, blur, blend, opacity | Partial | Shadows are one CSS string; needs a layered editor |
 | Custom HSB colour picker, eyedropper, document swatches | Planned | |
 | Vector tools: pen, line/arrow, polygon, star | Planned | Exported as SVG |
-| Reusable components, variants, overrides, detach | Planned | Needs the component contract below |
+| Reusable components, variants, overrides, detach | Shipped | Ctrl+Alt+K / Ctrl+Alt+B; copies follow the main live and keep their own changes; variant switch carries overrides by layer name; nested components; duplicating a main makes a copy |
+| Interactive variants (hover / press switches variant on the published site) | Planned | |
+| Component properties: text, boolean, instance swap | Planned | Variant properties only today |
 | Design tokens with themes | Planned | |
 | Copy/paste style, saved styles | Planned | |
 | Custom fonts, variable-font axes | Partial | |
@@ -106,7 +108,7 @@ Craken aims to beat Figma, Framer and Spline at *shipping* an expressive website
 
 | Studio | Today | Biggest gaps |
 | --- | --- | --- |
-| Design | Freeform canvas, frames, text, shapes, images, effects, breakpoints | Components and variants, design tokens, vector pen and boolean ops, Figma-grade auto layout |
+| Design | Freeform canvas, frames, text, shapes, images, effects, breakpoints, components and variants | Design tokens, vector pen and boolean ops, Figma-grade auto layout |
 | Motion | Presets, keyframes, curves, text effects, scroll, interactions | Sequences across elements, keyframe marquee, preset files |
 | 3D | three.js primitives and GLB, materials, pointer and scroll behaviours | Scene hierarchy, lights and cameras, states and events |
 | Quality | Check tab with one-click fixes | Rendered-page audit (see above) |

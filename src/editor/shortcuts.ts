@@ -8,6 +8,7 @@ import { useUI, type Tool } from '../store/ui'
 import { isTyping } from './canvas/Canvas'
 import { toast } from './toast'
 import { runCommand } from './commands'
+import { createComponents, detachSelection } from '../store/componentOps'
 
 const TOOL_KEYS: Record<string, Tool> = { v: 'move', h: 'hand', f: 'frame', t: 'text', r: 'rect', o: 'ellipse', b: 'button', '3': 'scene3d' }
 
@@ -51,6 +52,13 @@ export function useShortcuts() {
       const mod = e.metaKey || e.ctrlKey
       const k = e.key.toLowerCase()
 
+      // Figma's component shortcuts; checked by key position because Alt changes e.key on some layouts
+      if (mod && e.altKey && (e.code === 'KeyK' || e.code === 'KeyB')) {
+        e.preventDefault()
+        if (e.code === 'KeyK') createComponents()
+        else detachSelection()
+        return
+      }
       if (mod && (k === 'k' || k === '/')) {
         e.preventDefault()
         ui.set({ dialog: ui.dialog === 'palette' ? null : 'palette', contextMenu: null })

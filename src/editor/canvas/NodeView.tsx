@@ -1,4 +1,5 @@
 import { createElement, memo, useEffect, useLayoutEffect, useRef } from 'react'
+import { resolveStyle } from '../../model/factory'
 import { elementSpec, textToHTML } from '../../export/html'
 import { useProject } from '../../store/project'
 import { useUI } from '../../store/ui'
@@ -16,10 +17,13 @@ import type { SceneHandle } from '../../runtime/scene3d'
 export const NodeView = memo(function NodeView({ id }: { id: string }) {
   const node = useProject((s) => s.doc?.nodes[id])
   const editing = useUI((s) => s.editingText === id)
+  const clip = useUI((s) => (node ? resolveStyle(node, s.breakpoint).overflow === 'hidden' : false))
   if (!node) return null
   const doc = useProject.getState().doc!
   const spec = elementSpec(doc, node)
   const props: Record<string, unknown> = { ...spec.attrs, className: spec.className, 'data-node': id }
+  // 'Clip content' is honoured on the canvas too; unclipped frames let overflow show past the page
+  if (clip) props['data-clip'] = ''
   if (spec.tag === 'a') {
     props.onClick = (e: React.MouseEvent) => e.preventDefault()
     props.draggable = false

@@ -3,6 +3,7 @@ import { produce, freeze, type Draft } from 'immer'
 import type { Project } from '../model/types'
 import { saveProject } from './idb'
 import { migrate } from '../model/migrate'
+import { syncComponents } from '../model/components'
 
 /**
  * Transactional project store.
@@ -87,13 +88,16 @@ export const useProject = create<ProjectState>()((set, get) => ({
     if (!doc) return
     if (txBase) {
       // inside a gesture: fold into the open transaction
-      set({ doc: produce(doc, (d) => (recipe(d), touch(d))) })
+      set({ doc: syncComponents(doc, produce(doc, (d) => (recipe(d), touch(d)))) })
       return
     }
-    const next = produce(doc, (d) => {
-      recipe(d)
-      touch(d)
-    })
+    const next = syncComponents(
+      doc,
+      produce(doc, (d) => {
+        recipe(d)
+        touch(d)
+      }),
+    )
     if (next === doc) return
     set((s) => ({ doc: next, past: [...s.past, { doc, label }].slice(-HISTORY_LIMIT), future: [] }))
     scheduleSave()
@@ -107,7 +111,8 @@ export const useProject = create<ProjectState>()((set, get) => ({
   preview(recipe) {
     const { doc } = get()
     if (!doc) return
-    set({ doc: produce(doc, recipe) })
+    // instances follow their main live while a slider or drag is in progress
+    set({ doc: syncComponents(doc, produce(doc, recipe)) })
   },
   end() {
     const { doc, txBase, txLabel } = get()

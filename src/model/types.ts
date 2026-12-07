@@ -1,5 +1,6 @@
 import type { Effect } from './effects'
 import type { Interaction } from './interactions'
+import type { ComponentInfo } from './components'
 /**
  * Craken document model — the single source of truth.
  *
@@ -119,6 +120,12 @@ export interface NodeProps {
   effect?: Effect
   /** pointer and scroll behaviour: tilt, magnetic, parallax… (see model/interactions.ts) */
   interactions?: Interaction[]
+  /** this node is a main component (see model/components.ts) */
+  component?: ComponentInfo
+  /** this node is an instance of the main with this id */
+  instanceOf?: string
+  /** inside an instance: the main-component node this layer mirrors */
+  master?: string
 }
 
 export interface CrakenNode {

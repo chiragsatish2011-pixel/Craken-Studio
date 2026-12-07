@@ -1,0 +1,69 @@
+/* In-app confirm and prompt (lib/ask.tsx) */
+.ask-backdrop {
+  z-index: 80;
+}
+.ask {
+  width: min(400px, 100%);
+  padding: 20px;
+  gap: 18px;
+}
+.ask-main {
+  display: flex;
+  gap: 12px;
+}
+.ask-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  color: var(--danger);
+}
+.ask-text {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+.ask-text h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.ask-text p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ask-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+.ask-field .input {
+  height: 34px;
+  font-size: 13px;
+}
+.ask-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.ask-actions .btn {
+  min-width: 84px;
+  justify-content: center;
+}
+.ask-actions .btn-danger {
+  border-color: transparent;
+  background: var(--danger);
+  color: #fff;
+}
+.ask-actions .btn-danger:hover {
+  background: color-mix(in srgb, var(--danger) 88%, #000);
+}

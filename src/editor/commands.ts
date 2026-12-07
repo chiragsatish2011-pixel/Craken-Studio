@@ -18,6 +18,8 @@ import {
   ungroup,
 } from '../store/ops'
 import { flushSave, useProject } from '../store/project'
+import { createComponents, detachSelection, goToMain, resetInstances } from '../store/componentOps'
+import { instanceRootOf } from '../model/components'
 import { useUI, type Tool } from '../store/ui'
 import { toast } from './toast'
 
@@ -87,6 +89,10 @@ export function staticCommands(): Command[] {
 
     { id: 'arrange.group', label: 'Group selection', group: 'Arrange', keys: 'Ctrl+G', when: hasSel, run: groupSelection },
     { id: 'arrange.ungroup', label: 'Ungroup', group: 'Arrange', keys: 'Ctrl+Shift+G', when: hasSel, run: () => ui().selection.forEach(ungroup) },
+    { id: 'component.create', label: 'Create component', group: 'Arrange', keys: 'Ctrl+Alt+K', when: () => ui().selection.some((id) => !doc().nodes[id]?.props.component && !doc().nodes[id]?.props.master && !isRoot(doc(), id)), run: createComponents },
+    { id: 'component.detach', label: 'Detach instance', group: 'Arrange', keys: 'Ctrl+Alt+B', when: () => ui().selection.some((id) => !!instanceRootOf(doc(), id)), run: detachSelection },
+    { id: 'component.reset', label: 'Reset all overrides', group: 'Arrange', when: () => ui().selection.some((id) => !!doc().nodes[id]?.props.instanceOf), run: () => resetInstances(ui().selection.filter((id) => doc().nodes[id]?.props.instanceOf)) },
+    { id: 'component.main', label: 'Go to main component', group: 'Arrange', when: () => ui().selection.length === 1 && !!doc().nodes[ui().selection[0]]?.props.instanceOf, run: () => goToMain(ui().selection[0]) },
     { id: 'arrange.forward', label: 'Bring forward', group: 'Arrange', keys: ']', when: hasSel, run: () => ui().selection.forEach((id) => reorder(id, 1)) },
     { id: 'arrange.backward', label: 'Send backward', group: 'Arrange', keys: '[', when: hasSel, run: () => ui().selection.forEach((id) => reorder(id, -1)) },
     {

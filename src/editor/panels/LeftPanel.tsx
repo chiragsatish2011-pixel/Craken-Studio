@@ -23,6 +23,8 @@ import {
   Rows3,
   Shapes,
   ShieldCheck,
+  Component as ComponentIcon,
+  Diamond,
 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { fmtBytes, importFiles, pickFiles } from '../../lib/assets'
@@ -36,7 +38,11 @@ import { toast } from '../toast'
 import { LivePreview } from '../LivePreview'
 import { referencedAssets } from '../../export/exportSite'
 import { QualityPanel, useBlockerCount } from '../../quality/QualityPanel'
+import { componentSets } from '../../model/components'
+import { insertInstance } from '../../store/componentOps'
+import '../inspector/components.css'
 import './panels.css'
+import { ask, askText } from '../../lib/ask'
 
 const TYPE_ICON: Record<NodeType, ReactNode> = {
   frame: <Frame size={13} />,
@@ -102,8 +108,8 @@ function Pages() {
           className="icon-btn sm"
           title="Add page"
           aria-label="Add page"
-          onClick={() => {
-            const name = prompt('Page name', 'About')
+          onClick={async () => {
+            const name = await askText({ title: 'New page', label: 'Page name', value: 'About', confirm: 'Add page' })
             if (name?.trim()) addPage(name.trim())
           }}
         >
@@ -120,7 +126,7 @@ function Pages() {
                 <span className="page-slug">/{p.slug}</span>
               </button>
               {pages.length > 1 && (
-                <button className="icon-btn sm page-del" title="Delete page" aria-label={`Delete ${p.name}`} onClick={() => confirm(`Delete the page “${p.name}”? You can undo this.`) && deletePage(p.id)}>
+                <button className="icon-btn sm page-del" title="Delete page" aria-label={`Delete ${p.name}`} onClick={async () => (await ask({ title: `Delete “${p.name}”?`, body: 'Its layers go with it. You can undo this with Ctrl+Z.', confirm: 'Delete page', danger: true })) && deletePage(p.id)}>
                   <Trash2 size={12} />
                 </button>
               )}
@@ -189,7 +195,7 @@ function LayerRow({ id, depth }: { id: string; depth: number }) {
   return (
     <li role="treeitem" aria-selected={selected} aria-expanded={hasKids ? open : undefined}>
       <div
-        className={`layer${selected ? ' is-sel' : ''}${hidden ? ' is-hidden' : ''}${drop ? ` drop-${drop}` : ''}`}
+        className={`layer${node.props.component ? ' is-cmp' : node.props.instanceOf ? ' is-inst' : node.props.master ? ' is-mirror' : ''}${selected ? ' is-sel' : ''}${hidden ? ' is-hidden' : ''}${drop ? ` drop-${drop}` : ''}`}
         style={{ paddingLeft: 6 + depth * 14 }}
         draggable={!editing}
         onDragStart={(e) => {
@@ -217,7 +223,7 @@ function LayerRow({ id, depth }: { id: string; depth: number }) {
         <button className={`layer-caret${hasKids ? '' : ' none'}`} onClick={(e) => (e.stopPropagation(), setOpen(!open))} aria-label={open ? 'Collapse' : 'Expand'} tabIndex={hasKids ? 0 : -1}>
           {hasKids && (open ? <ChevronDown size={11} /> : <ChevronRight size={11} />)}
         </button>
-        <span className="layer-icon">{node.type === 'shape' && node.props.shape === 'ellipse' ? <Circle size={13} /> : TYPE_ICON[node.type]}</span>
+        <span className="layer-icon">{node.props.component ? <ComponentIcon size={13} /> : node.props.instanceOf ? <Diamond size={12} /> : node.type === 'shape' && node.props.shape === 'ellipse' ? <Circle size={13} /> : TYPE_ICON[node.type]}</span>
         {editing ? (
           <input
             className="input layer-input"
@@ -311,6 +317,7 @@ function InsertPanel() {
           </button>
         ))}
       </div>
+      <ComponentLibrary />
       <h3 className="lp-h">
         <LayoutTemplate size={13} /> Sections
       </h3>
@@ -344,6 +351,35 @@ function BlockCard({ id, name, description, theme, fonts, onAdd }: { id: string;
         <span>{description}</span>
       </span>
     </button>
+  )
+}
+
+/** The project's own components. Click to place a copy that stays in sync with its main. */
+function ComponentLibrary() {
+  const doc = useProject((s) => s.doc)!
+  const sets = useMemo(() => componentSets(doc), [doc])
+  return (
+    <>
+      <h3 className="lp-h">
+        <ComponentIcon size={13} /> Components
+      </h3>
+      {sets.length === 0 ? (
+        <p className="hint ins-cmp-empty">Select any layer and press Ctrl+Alt+K to make it a component. Copies you place from here update when you edit the main.</p>
+      ) : (
+        <div className="ins-cmps">
+          {sets.map((s) => (
+            <button key={s.set} className="ins-cmp" onClick={() => insertInstance(s.variants[0].id)} title={`Insert ${s.name}`}>
+              <span className="ins-cmp-ico"><ComponentIcon size={14} /></span>
+              <span className="ins-cmp-text">
+                <b>{s.name}</b>
+                <span>{s.variants.length > 1 ? `${s.variants.length} variants · ${Object.keys(s.properties).join(', ')}` : 'Single component'}</span>
+              </span>
+              <Plus size={13} className="ins-cmp-add" />
+            </button>
+          ))}
+        </div>
+      )}
+    </>
   )
 }
 

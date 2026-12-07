@@ -11,6 +11,7 @@ import { NumberField, Row, Section, Segmented, Select, Slider, Toggle } from '..
 import { CurveEditor } from './CurveEditor'
 import { PresetPreview, type PreviewLook } from './PresetPreview'
 import { uid } from '../../lib/id'
+import { askText } from '../../lib/ask'
 
 const TRIGGERS: { value: Trigger; label: string; hint: string }[] = [
   { value: 'inView', label: 'Scrolls into view', hint: 'Plays when the element enters the screen.' },
@@ -265,8 +266,8 @@ function AnimEditor({ node, anim }: { node: CrakenNode; anim: Animation }) {
           className="icon-btn"
           title="Save as preset"
           aria-label="Save as preset"
-          onClick={() => {
-            const name = prompt('Preset name', anim.name)
+          onClick={async () => {
+            const name = await askText({ title: 'Save as preset', body: 'It appears under Saved in the Motion library, ready for any layer.', label: 'Preset name', value: anim.name, confirm: 'Save preset' })
             if (name) savePreset(node.id, anim.id, name)
           }}
         >

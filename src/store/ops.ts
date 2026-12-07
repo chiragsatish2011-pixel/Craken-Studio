@@ -5,6 +5,8 @@ import type { Animation, Breakpoint, CrakenNode, NodeProps, NodeType, Project, S
 import { uid, slugify } from '../lib/id'
 import { getDoc, useProject } from './project'
 import { useUI } from './ui'
+import { afterClone, isLockedInInstance } from '../model/components'
+import { toast } from '../editor/toast'
 
 /** Editor commands. Each is one undoable step unless called inside a gesture transaction. */
 
@@ -130,7 +132,10 @@ export function addSection(name = 'Section', h = 800) {
 
 export function deleteSelection() {
   const doc = useProject.getState().doc
-  const sel = useUI.getState().selection.filter((id) => doc?.nodes[id] && !isRoot(doc, id) && !doc.nodes[id].locked)
+  const all = useUI.getState().selection.filter((id) => doc?.nodes[id] && !isRoot(doc, id) && !doc.nodes[id].locked)
+  // a layer inside an instance mirrors its main: hide it, or remove it from the main
+  const sel = all.filter((id) => !isLockedInInstance(doc?.nodes[id]))
+  if (all.length > sel.length) toast('Layers inside an instance can be hidden, not deleted. Remove them from the main component.', 'info')
   if (!doc || !sel.length) return
   commit(sel.length > 1 ? `Delete ${sel.length} layers` : 'Delete layer', (d) => sel.forEach((id) => removeNode(d, id)))
   useUI.getState().select([])
@@ -147,6 +152,7 @@ export function duplicateSelection(offset = 24) {
       if (!src?.parent) continue
       const { rootId, nodes } = cloneSubtree(d as Project, id)
       for (const n of nodes) d.nodes[n.id] = n
+      afterClone(d, [id, ...descendants(d as Project, id)], nodes.map((n) => n.id))
       const parent = d.nodes[src.parent]
       parent.children.splice(parent.children.indexOf(id) + 1, 0, rootId)
       d.nodes[rootId].parent = src.parent
@@ -198,6 +204,7 @@ export function paste() {
       const tmp: Project = { ...(d as Project), nodes: Object.fromEntries(item.nodes.map((n) => [n.id, n])) }
       const { rootId, nodes } = cloneSubtree(tmp, item.rootId)
       for (const n of nodes) d.nodes[n.id] = n
+      afterClone(d, [item.rootId, ...descendants(tmp, item.rootId)], nodes.map((n) => n.id))
       d.nodes[rootId].parent = target
       d.nodes[target].children.push(rootId)
       created.push(rootId)

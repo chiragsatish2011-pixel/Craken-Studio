@@ -28,6 +28,8 @@ import { ContentSection } from './ContentSection'
 import { SceneSection } from './SceneSection'
 import { EffectsSection } from './EffectsSection'
 import { InteractionsSection } from './InteractionsSection'
+import { ComponentSection } from './ComponentSection'
+import './components.css'
 
 const SHADOWS = [
   { value: '', label: 'None' },
@@ -56,6 +58,7 @@ export function DesignTab({ ids }: { ids: string[] }) {
 
   return (
     <div>
+      <ComponentSection nodes={b.nodes} />
       {b.bp !== 'desktop' && (
         <div className="bp-note">
           <span>

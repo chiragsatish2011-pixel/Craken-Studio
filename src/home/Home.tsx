@@ -31,6 +31,7 @@ import { useTheme } from '../lib/theme'
 import type { Project } from '../model/types'
 import { Logo } from './Logo'
 import './home.css'
+import { ask } from '../lib/ask'
 
 type View = 'home' | 'templates' | 'projects'
 const REPO = 'https://github.com/chiragsatish2011-pixel/Craken-Studio'
@@ -457,7 +458,7 @@ function ProjectCard({ p, open, refresh }: { p: ProjectSummary; open: (id: strin
             className="danger"
             onClick={async () => {
               setMenu(false)
-              if (!confirm(`Delete “${p.name}” from this browser? This cannot be undone.`)) return
+              if (!(await ask({ title: `Delete “${p.name}”?`, body: 'It is removed from this browser and cannot be undone. Download a backup first if you might want it later.', confirm: 'Delete site', danger: true }))) return
               await deleteProject(p.id)
               refresh()
             }}
